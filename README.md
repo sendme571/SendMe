@@ -389,7 +389,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <option value="TRC20">Tron (TRC20)</option>
   <option value="POLYGON">Polygon</option>
 </select>
-    <button class="secondary full" onclick="showPlaceholder('Receive address')">View receiving instructions</button>
+    <button class="secondary full" onclick="showReceiveInstructions()">
+  View Receiving Instructions
+</button>
   </div>
 
   <div id="transferMessage" class="notice" style="display:none"></div>
@@ -789,6 +791,21 @@ async function loadTransactionHistory() {
 
   message.style.display = "block";
 } 
+function showReceiveInstructions() {
+  const coin = document.getElementById("receiveCoin").value;
+  const network = document.getElementById("receiveNetwork").value;
+  const message = document.getElementById("transferMessage");
+
+  message.textContent =
+    "RECEIVE DETAILS\n" +
+    "Cryptocurrency: " + coin + "\n" +
+    "Network: " + network + "\n\n" +
+    "Your personal receiving address will appear here after secure wallet provider integration.\n" +
+    "Do not send funds to an unverified address.";
+
+  message.style.whiteSpace = "pre-line";
+  message.style.display = "block";
+}
 </script>
 
 </body>
