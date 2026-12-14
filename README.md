@@ -166,8 +166,33 @@ function submitTransfer() {
       'Please enter a valid amount and recipient address.';
     return;
   }
+   
  <script>
+function openWithdraw() {
+  document.getElementById('walletScreen').style.display = 'none';
+  document.getElementById('transferScreen').style.display = 'none';
+  document.getElementById('withdrawScreen').style.display = 'block';
 
+  document.getElementById('withdrawScreen').scrollIntoView({
+    behavior: 'smooth'
+  });
+}
+
+function submitWithdrawal() {
+  const amount = document.getElementById('withdrawAmount').value;
+  const bank = document.getElementById('bankName').value;
+  const account = document.getElementById('bankAccount').value;
+  const name = document.getElementById('accountName').value;
+
+  if (!amount || Number(amount) <= 0 || !bank || !account || !name) {
+    document.getElementById('withdrawMessage').textContent =
+      'Please complete all fields with valid details.';
+    return;
+  }
+
+  document.getElementById('withdrawMessage').textContent =
+    'Demo only. No withdrawal has been processed.';
+}
   document.getElementById('transferMessage').textContent =
     'Demo only. No cryptocurrency has been sent.';
 } 
@@ -243,7 +268,7 @@ console.log("SendMe Supabase connection ready");
   <div class="wallet-actions">
   <button onclick="openTransfer('send')">Send</button>
   <button onclick="openTransfer('receive')">Receive</button>
-  <button onclick="walletDemo('Withdraw')">Withdraw</button>
+  <button onclick="openWithdraw()">Withdraw</button>
 </div>
 
   <h3>Your assets</h3>
@@ -265,7 +290,35 @@ console.log("SendMe Supabase connection ready");
     <option>USDT</option>
     <option>USDC</option>
   </select>
+<section class="wallet-screen" id="withdrawScreen" style="display:none;">
+  <h2>Withdraw to Bank</h2>
+  <p>Convert eligible crypto earnings and withdraw to your bank account.</p>
 
+  <label>Choose cryptocurrency</label>
+  <select id="withdrawCoin">
+    <option>USDT</option>
+    <option>USDC</option>
+    <option>BTC</option>
+    <option>ETH</option>
+  </select>
+
+  <p>Withdrawal amount</p>
+  <input id="withdrawAmount" type="number" placeholder="Enter amount">
+
+  <p>Bank name</p>
+  <input id="bankName" placeholder="Enter bank name">
+
+  <p>Account number</p>
+  <input id="bankAccount" type="text" placeholder="Enter account number">
+
+  <p>Account name</p>
+  <input id="accountName" placeholder="Enter account name">
+
+  <button onclick="submitWithdrawal()">Continue</button>
+  <button onclick="backToWallet()">Back to Wallet</button>
+
+  <p id="withdrawMessage"></p>
+</section>
   <div id="sendFields">
     <p>Recipient wallet address</p>
     <input id="recipientAddress" placeholder="Enter wallet address">
