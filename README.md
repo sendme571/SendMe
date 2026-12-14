@@ -382,6 +382,13 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
       <option>USDT</option>
       <option>USDC</option>
     </select>
+    <label>Blockchain network</label>
+<select id="receiveNetwork">
+  <option value="BITCOIN">Bitcoin Network</option>
+  <option value="ERC20">Ethereum (ERC20)</option>
+  <option value="TRC20">Tron (TRC20)</option>
+  <option value="POLYGON">Polygon</option>
+</select>
     <button class="secondary full" onclick="showPlaceholder('Receive address')">View receiving instructions</button>
   </div>
 
