@@ -150,13 +150,11 @@ function openTransfer(type) {
     sending ? '' : 'Demo only. No real receiving address is available yet.';
 }
  <script>
-
 function backToWallet() {
   document.getElementById('transferScreen').style.display = 'none';
   document.getElementById('walletScreen').style.display = 'block';
 }
  <script>
-
 function submitTransfer() {
   const amount = document.getElementById('transferAmount').value;
   const address = document.getElementById('recipientAddress').value;
@@ -165,8 +163,7 @@ function submitTransfer() {
     document.getElementById('transferMessage').textContent =
       'Please enter a valid amount and recipient address.';
     return;
-  }
-   
+  } 
  <script>
 function openWithdraw() {
   document.getElementById('walletScreen').style.display = 'none';
@@ -178,6 +175,24 @@ function openWithdraw() {
   });
 }
 
+function submitWithdrawal() {
+  const amount = document.getElementById('withdrawAmount').value;
+  const bank = document.getElementById('bankName').value;
+  const account = document.getElementById('bankAccount').value;
+  const name = document.getElementById('accountName').value;
+
+  if (!amount || Number(amount) <= 0 || !bank || !account || !name) {
+    document.getElementById('withdrawMessage').textContent =
+      'Please complete all fields with valid details.';
+    return;
+  }
+
+  document.getElementById('withdrawMessage').textContent =
+    'Demo only. No withdrawal has been processed.';
+}
+  document.getElementById('transferMessage').textContent =
+    'Demo only. No cryptocurrency has been sent.';
+} 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
