@@ -119,17 +119,18 @@ function showSection(id){
  const section=document.getElementById(id);
  if(section) section.scrollIntoView({behavior:'smooth'});
 }
-
+<script>
 function openWallet(){
  document.getElementById('walletScreen').style.display='block';
  document.getElementById('walletScreen').scrollIntoView({
    behavior:'smooth'
  });
 }
-
+<script>
 function walletDemo(action){
  alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
 }
+ <script>
 function openTransfer(type) {
   document.getElementById('walletScreen').style.display = 'none';
   document.getElementById('transferScreen').style.display = 'block';
@@ -148,11 +149,13 @@ function openTransfer(type) {
   document.getElementById('transferMessage').textContent =
     sending ? '' : 'Demo only. No real receiving address is available yet.';
 }
+ <script>
 
 function backToWallet() {
   document.getElementById('transferScreen').style.display = 'none';
   document.getElementById('walletScreen').style.display = 'block';
 }
+ <script>
 
 function submitTransfer() {
   const amount = document.getElementById('transferAmount').value;
@@ -163,6 +166,7 @@ function submitTransfer() {
       'Please enter a valid amount and recipient address.';
     return;
   }
+ <script>
 
   document.getElementById('transferMessage').textContent =
     'Demo only. No cryptocurrency has been sent.';
