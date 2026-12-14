@@ -120,5 +120,18 @@ function showSection(id){
  if(section) section.scrollIntoView({behavior:'smooth'});
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = (https://yupaqvuanuejqfoehjjl.supabase.co);
+const SUPABASE_KEY = sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9;
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("SendMe Supabase connection ready");
+</script>
 </body>
 </html>
