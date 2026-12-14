@@ -133,5 +133,81 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("SendMe Supabase connection ready");
 </script>
+<style>
+.wallet-screen {
+  display: none;
+  padding: 20px;
+  color: white;
+}
+.wallet-screen h2 {
+  font-size: 26px;
+}
+.wallet-balance {
+  background: #172b49;
+  padding: 22px;
+  border-radius: 18px;
+  margin: 18px 0;
+}
+.wallet-balance h1 {
+  font-size: 32px;
+  margin: 8px 0;
+}
+.wallet-assets {
+  display: grid;
+  gap: 12px;
+}
+.wallet-asset {
+  background: #17212f;
+  padding: 16px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+.wallet-actions {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+}
+.wallet-actions button {
+  flex: 1;
+  padding: 13px;
+  border: 0;
+  border-radius: 12px;
+  background: #b5f34d;
+  color: #101820;
+  font-weight: bold;
+}
+</style>
+
+<section class="wallet-screen" id="walletScreen">
+  <h2>My Wallet</h2>
+
+  <div class="wallet-balance">
+    <p>Total balance</p>
+    <h1>$0.00</h1>
+    <small>Demo balance · No real funds</small>
+  </div>
+
+  <div class="wallet-actions">
+    <button onclick="walletDemo('Send')">Send</button>
+    <button onclick="walletDemo('Receive')">Receive</button>
+    <button onclick="walletDemo('Withdraw')">Withdraw</button>
+  </div>
+
+  <h3>Your assets</h3>
+
+  <div class="wallet-assets">
+    <div class="wallet-asset"><span>₿ Bitcoin (BTC)</span><b>0 BTC</b></div>
+    <div class="wallet-asset"><span>◆ Ethereum (ETH)</span><b>0 ETH</b></div>
+    <div class="wallet-asset"><span>₮ Tether (USDT)</span><b>0 USDT</b></div>
+    <div class="wallet-asset"><span>◎ USD Coin (USDC)</span><b>0 USDC</b></div>
+  </div>
+</section>
+
+<script>
+function walletDemo(action) {
+  alert(action + " is a demo feature. Real wallet transactions are not enabled yet.");
+}
+</script>
 </body>
 </html>
