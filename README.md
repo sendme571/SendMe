@@ -5,337 +5,465 @@ SendMe - Chat and Task Marketplace App
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SendMe Dashboard</title>
+<title>SendMe</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101b32;color:white;
- font-family:Arial,sans-serif;padding:20px;
+:root {
+  --navy:#071426;
+  --panel:#10223a;
+  --panel2:#172d49;
+  --green:#b8f34a;
+  --white:#ffffff;
+  --muted:#9aabc0;
 }
-header{display:flex;align-items:center;gap:12px}
-.logo{
- background:white;color:#101b32;padding:12px;
- border-radius:14px;font-size:23px;font-weight:bold
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--navy);
+  color:var(--white);
+  font-family:Arial,sans-serif;
 }
-h1{margin:0;font-size:25px}
-p{color:#aab8cc}
-.card{
- background:#202d43;border-radius:18px;
- padding:20px;margin-top:20px
+header {
+  padding:22px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #20334b;
 }
-.balance{font-size:32px;font-weight:bold;margin:12px 0}
-.green{color:#b8f34a}
-.actions{display:flex;gap:10px;margin-top:18px}
-button{
- border:0;border-radius:12px;padding:13px;
- background:#b8f34a;color:#101b32;
- font-weight:bold;cursor:pointer
+.logo {font-size:24px;font-weight:bold}
+.logo span {color:var(--green)}
+.header-label {color:var(--muted);font-size:12px}
+main {max-width:650px;margin:auto;padding:18px 16px 100px}
+.screen {display:none}
+.screen.active {display:block}
+h2 {font-size:23px;margin:12px 0}
+p {color:var(--muted);line-height:1.5}
+.card {
+  background:var(--panel);
+  padding:20px;
+  border-radius:18px;
+  margin:16px 0;
 }
-.actions button{flex:1}
-.section{margin-top:28px}
-.task{
- background:#202d43;padding:17px;
- border-radius:14px;margin-top:12px
+.balance-card {
+  background:linear-gradient(135deg,#173b5a,#10223a);
+  border:1px solid #29445f;
 }
-nav{
- position:fixed;bottom:0;left:0;width:100%;
- display:flex;justify-content:space-around;
- background:#202d43;padding:15px 5px;
- border-top:1px solid #39465b
+.balance-label {color:#c3d0df;font-size:14px}
+.balance {font-size:34px;font-weight:bold;margin:12px 0}
+.small {font-size:12px;color:var(--muted)}
+.actions {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:20px;
 }
-nav button{background:transparent;color:white;padding:8px 4px}
-nav button.active{color:#b8f34a}
-main{padding-bottom:90px}
+button {
+  border:0;
+  border-radius:12px;
+  padding:14px;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+}
+.primary {background:var(--green);color:#102018}
+.secondary {background:var(--panel2);color:white}
+.full {width:100%;margin-top:12px}
+.asset {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid #263a52;
+}
+.asset:last-child {border-bottom:0}
+.asset-name {font-weight:bold}
+.asset-symbol {font-size:12px;color:var(--muted);margin-top:4px}
+.asset-value {text-align:right}
+.task {
+  background:var(--panel);
+  padding:16px;
+  border-radius:14px;
+  margin:12px 0;
+}
+.task h3 {margin:0 0 8px;font-size:16px}
+.task p {font-size:13px;margin:6px 0}
+input,textarea,select {
+  width:100%;
+  padding:14px;
+  margin:8px 0 14px;
+  border:1px solid #314761;
+  border-radius:10px;
+  background:#0b1b30;
+  color:white;
+  font-size:15px;
+}
+label {font-size:13px;color:#c4d1df}
+.notice {
+  background:#1c344b;
+  border-radius:12px;
+  padding:13px;
+  color:#c7d5e5;
+  font-size:13px;
+  line-height:1.5;
+  margin:12px 0;
+}
+.back {
+  color:var(--green);
+  background:none;
+  padding:8px 0;
+  margin-bottom:10px;
+}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#0b1b30;
+  border-top:1px solid #263a52;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 4px calc(12px + env(safe-area-inset-bottom));
+  z-index:10;
+}
+nav button {
+  background:none;
+  color:#aab9ca;
+  padding:8px 5px;
+  font-size:11px;
+}
+nav button.active {color:var(--green)}
+nav span {display:block;font-size:18px;margin-bottom:4px}
+.empty {text-align:center;padding:25px 10px}
 </style>
 </head>
+
 <body>
+
 <header>
- <div class="logo">➤</div>
- <div>
-  <h1>SendMe</h1>
-  <p>You Send It. We Get It Done.</p>
- </div>
+  <div class="logo">Send<span>Me</span></div>
+  <div class="header-label">You Send It. We Get It Done.</div>
 </header>
 
 <main>
- <div class="card">
-  <p>MY WALLET BALANCE</p>
-  <div class="balance">$0.00</div>
-  <p>Available balance</p>
+
+<!-- HOME -->
+<section id="homeScreen" class="screen active">
+  <h2>Welcome to SendMe</h2>
+  <p>Your tasks, conversations and payments in one place.</p>
+
+  <div class="card balance-card">
+    <div class="balance-label">Wallet balance</div>
+    <div class="balance">$0.00</div>
+    <div class="small">Demo balance · No real funds</div>
+    <div class="actions">
+      <button class="primary" onclick="openTransfer('send')">Send</button>
+      <button class="secondary" onclick="openTransfer('receive')">Receive</button>
+    </div>
+  </div>
+
+  <h2>Quick actions</h2>
   <div class="actions">
-   <button onclick="alert('Send feature coming soon')">Send</button>
-   <button onclick="alert('Receive feature coming soon')">Receive</button>
+    <button class="secondary" onclick="showScreen('tasksScreen')">Browse Tasks</button>
+    <button class="secondary" onclick="showScreen('postScreen')">Post a Task</button>
+    <button class="secondary" onclick="showScreen('walletScreen')">My Wallet</button>
+    <button class="secondary" onclick="showPlaceholder('Chat')">Chat</button>
   </div>
- </div>
 
- <div class="section">
-  <h2>What would you like to do?</h2>
-  <div class="actions">
-   <button onclick="showSection('tasks')">Find Tasks</button>
-   <button onclick="showSection('post')">Post a Task</button>
+  <h2>Recent activity</h2>
+  <div class="card">
+    <p class="empty">No transactions yet.</p>
   </div>
- </div>
+</section>
 
- <div class="section" id="tasks">
-  <h2>Explore Tasks</h2>
-  <div class="task">
-   <h3>Property Inspection</h3>
-   <p>Inspect a property and submit a report.</p>
-   <span class="green">View Task →</span>
-  </div>
-  <div class="task">
-   <h3>Document Collection</h3>
-   <p>Collect and deliver important documents.</p>
-   <span class="green">View Task →</span>
-  </div>
-  <div class="task">
-   <h3>Shopping Assistance</h3>
-   <p>Purchase and deliver requested items.</p>
-   <span class="green">View Task →</span>
-  </div>
- </div>
+<!-- TASKS -->
+<section id="tasksScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">← Back</button>
+  <h2>Browse Tasks</h2>
+  <p>Find tasks posted by other users.</p>
 
- <div class="section" id="post">
+  <div class="task">
+    <h3>Property inspection</h3>
+    <p>Visit a property and provide photos and a short report.</p>
+    <p>Budget: To be agreed</p>
+    <button class="primary full" onclick="showPlaceholder('Task details')">View Task</button>
+  </div>
+
+  <div class="task">
+    <h3>Shopping assistance</h3>
+    <p>Purchase selected items and provide proof of delivery.</p>
+    <p>Budget: To be agreed</p>
+    <button class="primary full" onclick="showPlaceholder('Task details')">View Task</button>
+  </div>
+
+  <div class="notice">These are sample tasks for demonstration. No real jobs are available yet.</div>
+</section>
+
+<!-- POST TASK -->
+<section id="postScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">← Back</button>
   <h2>Post a Task</h2>
-  <div class="task">
-   <p>Create a task and set your budget.</p>
-   <button onclick="alert('Task creation coming soon')">
-    Create Task
-   </button>
-  </div>
- </div>
-</main>
+  <p>Describe what you need someone to do.</p>
 
-<nav>
- <button class="active" onclick="showSection('home')">⌂<br>Home</button>
- <button onclick="showSection('tasks')">▤<br>Tasks</button>
- <button onclick="alert('Chat coming soon')">☏<br>Chat</button>
- <button onclick="openWallet()">◈<br>Wallet</button>
- <button onclick="alert('Profile coming soon')">●<br>Profile</button>
-</nav>
+  <form onsubmit="submitTask(event)">
+    <label>Task title</label>
+    <input id="taskTitle" required placeholder="What do you need done?">
 
-<script>
-function showSection(id){
- const section=document.getElementById(id);
- if(section) section.scrollIntoView({behavior:'smooth'});
-}
-<script>
-function openWallet(){
- document.getElementById('walletScreen').style.display='block';
- document.getElementById('walletScreen').scrollIntoView({
-   behavior:'smooth'
- });
-}
-</script>
-function walletDemo(action){
- alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
-}
- <script>
-function openTransfer(type) {
-  document.getElementById('walletScreen').style.display = 'none';
-  document.getElementById('transferScreen').style.display = 'block';
+    <label>Category</label>
+    <select id="taskCategory">
+      <option>Property inspection</option>
+      <option>Shopping</option>
+      <option>Delivery</option>
+      <option>Document collection</option>
+      <option>Other</option>
+    </select>
 
-  const sending = type === 'send';
+    <label>Task description</label>
+    <textarea id="taskDescription" rows="4" required placeholder="Describe the task..."></textarea>
 
-  document.getElementById('transferTitle').textContent =
-    sending ? 'Send Crypto' : 'Receive Crypto';
+    <label>Location</label>
+    <input id="taskLocation" placeholder="Where should the task happen?">
 
-  document.getElementById('sendFields').style.display =
-    sending ? 'block' : 'none';
+    <label>Budget</label>
+    <input id="taskBudget" type="number" min="1" required placeholder="Enter your budget">
 
-  document.getElementById('receiveFields').style.display =
-    sending ? 'none' : 'block';
+    <button class="primary full" type="submit">Preview Task</button>
+  </form>
+  <div id="taskMessage" class="notice" style="display:none"></div>
+</section>
 
-  document.getElementById('transferMessage').textContent =
-    sending ? '' : 'Demo only. No real receiving address is available yet.';
-}
- <script>
-function backToWallet() {
-  document.getElementById('transferScreen').style.display = 'none';
-  document.getElementById('walletScreen').style.display = 'block';
-}
- <script>
-function submitTransfer() {
-  const amount = document.getElementById('transferAmount').value;
-  const address = document.getElementById('recipientAddress').value;
-
-  if (!amount || Number(amount) <= 0 || !address) {
-    document.getElementById('transferMessage').textContent =
-      'Please enter a valid amount and recipient address.';
-    return;
-  } 
- <script>
-function openWithdraw() {
-  document.getElementById('walletScreen').style.display = 'none';
-  document.getElementById('transferScreen').style.display = 'none';
-  document.getElementById('withdrawScreen').style.display = 'block';
-
-  document.getElementById('withdrawScreen').scrollIntoView({
-    behavior: 'smooth'
-  });
-}
-
-function submitWithdrawal() {
-  const amount = document.getElementById('withdrawAmount').value;
-  const bank = document.getElementById('bankName').value;
-  const account = document.getElementById('bankAccount').value;
-  const name = document.getElementById('accountName').value;
-
-  if (!amount || Number(amount) <= 0 || !bank || !account || !name) {
-    document.getElementById('withdrawMessage').textContent =
-      'Please complete all fields with valid details.';
-    return;
-  }
-
-  document.getElementById('withdrawMessage').textContent =
-    'Demo only. No withdrawal has been processed.';
-}
-  document.getElementById('transferMessage').textContent =
-    'Demo only. No cryptocurrency has been sent.';
-} 
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "(https://yupaqvuanuejqfoehjjl.supabase.co)";
-const SUPABASE_KEY = "sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-console.log("SendMe Supabase connection ready");
-</script>
-<style>
-.wallet-screen {
-  display: none;
-  padding: 20px;
-  color: white;
-}
-.wallet-screen h2 {
-  font-size: 26px;
-}
-.wallet-balance {
-  background: #172b49;
-  padding: 22px;
-  border-radius: 18px;
-  margin: 18px 0;
-}
-.wallet-balance h1 {
-  font-size: 32px;
-  margin: 8px 0;
-}
-.wallet-assets {
-  display: grid;
-  gap: 12px;
-}
-.wallet-asset {
-  background: #17212f;
-  padding: 16px;
-  border-radius: 14px;
-  display: flex;
-  justify-content: space-between;
-}
-.wallet-actions {
-  display: flex;
-  gap: 10px;
-  margin: 18px 0;
-}
-.wallet-actions button {
-  flex: 1;
-  padding: 13px;
-  border: 0;
-  border-radius: 12px;
-  background: #b5f34d;
-  color: #101820;
-  font-weight: bold;
-}
-</style>
-
-<section class="wallet-screen" id="walletScreen">
+<!-- WALLET -->
+<section id="walletScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">← Back</button>
   <h2>My Wallet</h2>
 
-  <div class="wallet-balance">
-    <p>Total balance</p>
-    <h1>$0.00</h1>
-    <small>Demo balance · No real funds</small>
+  <div class="card balance-card">
+    <div class="balance-label">Total wallet balance</div>
+    <div class="balance">$0.00</div>
+    <div class="small">Demo balance · No real funds</div>
   </div>
 
-  <div class="wallet-actions">
-  <button onclick="openTransfer('send')">Send</button>
-  <button onclick="openTransfer('receive')">Receive</button>
-  <button onclick="openWithdraw()">Withdraw</button>
-</div>
+  <div class="actions">
+    <button class="primary" onclick="openTransfer('send')">Send</button>
+    <button class="secondary" onclick="openTransfer('receive')">Receive</button>
+    <button class="secondary" onclick="showScreen('withdrawScreen')">Withdraw</button>
+    <button class="secondary" onclick="showPlaceholder('Swap')">Swap</button>
+  </div>
 
-  <h3>Your assets</h3>
-
-  <div class="wallet-assets">
-    <div class="wallet-asset"><span>₿ Bitcoin (BTC)</span><b>0 BTC</b></div>
-    <div class="wallet-asset"><span>◆ Ethereum (ETH)</span><b>0 ETH</b></div>
-    <div class="wallet-asset"><span>₮ Tether (USDT)</span><b>0 USDT</b></div>
-    <div class="wallet-asset"><span>◎ USD Coin (USDC)</span><b>0 USDC</b></div>
+  <h2>Your assets</h2>
+  <div class="card">
+    <div class="asset">
+      <div><div class="asset-name">Bitcoin</div><div class="asset-symbol">BTC</div></div>
+      <div class="asset-value">$0.00</div>
+    </div>
+    <div class="asset">
+      <div><div class="asset-name">Ethereum</div><div class="asset-symbol">ETH</div></div>
+      <div class="asset-value">$0.00</div>
+    </div>
+    <div class="asset">
+      <div><div class="asset-name">Tether</div><div class="asset-symbol">USDT</div></div>
+      <div class="asset-value">$0.00</div>
+    </div>
+    <div class="asset">
+      <div><div class="asset-name">USD Coin</div><div class="asset-symbol">USDC</div></div>
+      <div class="asset-value">$0.00</div>
+    </div>
   </div>
 </section>
-<section class="wallet-screen" id="transferScreen" style="display:none;">
-  <h2 id="transferTitle">Send Crypto</h2>
 
-  <label>Choose cryptocurrency</label>
-  <select id="transferCoin">
-    <option>BTC</option>
-    <option>ETH</option>
-    <option>USDT</option>
-    <option>USDC</option>
-  </select>
-<section class="wallet-screen" id="withdrawScreen" style="display:none;">
-  <h2>Withdraw to Bank</h2>
-  <p>Convert eligible crypto earnings and withdraw to your bank account.</p>
+<!-- SEND / RECEIVE -->
+<section id="transferScreen" class="screen">
+  <button class="back" onclick="showScreen('walletScreen')">← Back to Wallet</button>
+  <h2 id="transferHeading">Send</h2>
 
-  <label>Choose cryptocurrency</label>
-  <select id="withdrawCoin">
-    <option>USDT</option>
-    <option>USDC</option>
-    <option>BTC</option>
-    <option>ETH</option>
-  </select>
-
-  <p>Withdrawal amount</p>
-  <input id="withdrawAmount" type="number" placeholder="Enter amount">
-
-  <p>Bank name</p>
-  <input id="bankName" placeholder="Enter bank name">
-
-  <p>Account number</p>
-  <input id="bankAccount" type="text" placeholder="Enter account number">
-
-  <p>Account name</p>
-  <input id="accountName" placeholder="Enter account name">
-
-  <button onclick="submitWithdrawal()">Continue</button>
-  <button onclick="backToWallet()">Back to Wallet</button>
-
-  <p id="withdrawMessage"></p>
-</section>
   <div id="sendFields">
-    <p>Recipient wallet address</p>
-    <input id="recipientAddress" placeholder="Enter wallet address">
-    <p>Amount</p>
-    <input id="transferAmount" type="number" placeholder="Enter amount">
+    <form onsubmit="submitTransfer(event)">
+      <label>Cryptocurrency</label>
+      <select id="sendCoin">
+        <option>BTC</option>
+        <option>ETH</option>
+        <option>USDT</option>
+        <option>USDC</option>
+      </select>
+
+      <label>Recipient wallet address</label>
+      <input id="sendAddress" placeholder="Enter wallet address" required>
+
+      <label>Amount</label>
+      <input id="sendAmount" type="number" min="0.000001" step="any" placeholder="0.00" required>
+
+      <button class="primary full" type="submit">Continue</button>
+    </form>
   </div>
 
   <div id="receiveFields" style="display:none">
-    <p>Your demo receiving address</p>
-    <div id="demoAddress">Demo address not generated</div>
+    <div class="notice">
+      Your receiving wallet address will appear here after a secure wallet provider is connected.
+    </div>
+    <p>Selected asset</p>
+    <select id="receiveCoin">
+      <option>BTC</option>
+      <option>ETH</option>
+      <option>USDT</option>
+      <option>USDC</option>
+    </select>
+    <button class="secondary full" onclick="showPlaceholder('Receive address')">View receiving instructions</button>
   </div>
 
-  <button onclick="submitTransfer()">Continue</button>
-  <button onclick="backToWallet()">Back to Wallet</button>
-  <p id="transferMessage"></p>
+  <div id="transferMessage" class="notice" style="display:none"></div>
 </section>
+
+<!-- WITHDRAW -->
+<section id="withdrawScreen" class="screen">
+  <button class="back" onclick="showScreen('walletScreen')">← Back to Wallet</button>
+  <h2>Withdraw to Bank</h2>
+  <p>Convert eligible wallet funds and withdraw to a supported bank account.</p>
+
+  <form onsubmit="submitWithdrawal(event)">
+    <label>Asset to convert</label>
+    <select id="withdrawCoin">
+      <option>USDT</option>
+      <option>USDC</option>
+      <option>BTC</option>
+      <option>ETH</option>
+    </select>
+
+    <label>Amount</label>
+    <input id="withdrawAmount" type="number" min="0.000001" step="any" required placeholder="Enter amount">
+
+    <label>Bank name</label>
+    <input id="bankName" required placeholder="Enter bank name">
+
+    <label>Account number</label>
+    <input id="accountNumber" inputmode="numeric" required placeholder="Enter account number">
+
+    <label>Account name</label>
+    <input id="accountName" required placeholder="Enter account name">
+
+    <button class="primary full" type="submit">Preview Withdrawal</button>
+  </form>
+
+  <div id="withdrawMessage" class="notice" style="display:none"></div>
+  <div class="notice">Demo only. Do not enter real banking details. No withdrawal will be processed or stored.</div>
+</section>
+
+<!-- PLACEHOLDER -->
+<section id="placeholderScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">← Back Home</button>
+  <h2 id="placeholderHeading">Coming soon</h2>
+  <div class="card">
+    <p>This feature is being prepared for SendMe.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" onclick="showScreen('homeScreen',this)"><span>⌂</span>Home</button>
+  <button onclick="showScreen('tasksScreen',this)"><span>▤</span>Tasks</button>
+  <button onclick="showPlaceholder('Chat',this)"><span>◌</span>Chat</button>
+  <button onclick="showScreen('walletScreen',this)"><span>◈</span>Wallet</button>
+  <button onclick="showPlaceholder('Profile',this)"><span>◎</span>Profile</button>
+</nav>
+
+<!-- Supabase connection setup -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-function walletDemo(action) {
-  alert(action + " is a demo feature. Real wallet transactions are not enabled yet.");
+const SUPABASE_URL = "https://yupaqvuanuejqfoehjjl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9";
+
+let supabaseClient = null;
+
+try {
+  if (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_KEY.startsWith("sb_publishable_")) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log("Supabase client initialized. Connection not yet verified.");
+  }
+} catch (error) {
+  console.error("Supabase setup error:", error);
+}
+
+function showScreen(id, button) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  if (button) button.classList.add("active");
+
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function showPlaceholder(name, button) {
+  document.getElementById("placeholderHeading").textContent = name + " — Coming Soon";
+  showScreen("placeholderScreen", button);
+}
+
+function openTransfer(mode) {
+  showScreen("transferScreen");
+  document.getElementById("transferMessage").style.display = "none";
+
+  const isSend = mode === "send";
+  document.getElementById("transferHeading").textContent = isSend ? "Send Cryptocurrency" : "Receive Cryptocurrency";
+  document.getElementById("sendFields").style.display = isSend ? "block" : "none";
+  document.getElementById("receiveFields").style.display = isSend ? "none" : "block";
+}
+
+function submitTransfer(event) {
+  event.preventDefault();
+
+  const amount = Number(document.getElementById("sendAmount").value);
+  const address = document.getElementById("sendAddress").value.trim();
+  const coin = document.getElementById("sendCoin").value;
+
+  if (!address || !Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid wallet address and amount.");
+    return;
+  }
+
+  const message = document.getElementById("transferMessage");
+  message.textContent = "Demo only: your " + amount + " " + coin + " transfer has not been sent. No cryptocurrency was moved.";
+  message.style.display = "block";
+}
+
+function submitWithdrawal(event) {
+  event.preventDefault();
+
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  const message = document.getElementById("withdrawMessage");
+  message.textContent = "Demo only: no withdrawal has been processed. No bank details have been sent or saved.";
+  message.style.display = "block";
+}
+
+function submitTask(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("taskTitle").value.trim();
+  const category = document.getElementById("taskCategory").value;
+  const description = document.getElementById("taskDescription").value.trim();
+  const location = document.getElementById("taskLocation").value.trim();
+  const budget = document.getElementById("taskBudget").value;
+
+  const message = document.getElementById("taskMessage");
+  message.textContent =
+    "Demo preview: " + title +
+    " | " + category +
+    " | Budget: " + budget +
+    (location ? " | Location: " + location : "") +
+    ". This task has not been published.";
+  message.style.display = "block";
 }
 </script>
+
 </body>
 </html>
