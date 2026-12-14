@@ -515,17 +515,39 @@ function submitTransfer(event) {
 function submitWithdrawal(event) {
   event.preventDefault();
 
+  const asset = document.getElementById("withdrawCoin").value;
+  const network = document.getElementById("withdrawNetwork").value;
   const amount = Number(document.getElementById("withdrawAmount").value);
+  const bank = document.getElementById("bankName").value.trim();
+  const account = document.getElementById("accountNumber").value.trim();
+  const accountName = document.getElementById("accountName").value.trim();
+
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("Please enter a valid amount.");
     return;
   }
 
+  if (!bank || !account || !accountName) {
+    alert("Please complete all bank details.");
+    return;
+  }
+
+  const maskedAccount = "****" + account.slice(-4);
   const message = document.getElementById("withdrawMessage");
-  message.textContent = "Demo only: no withdrawal has been processed. No bank details have been sent or saved.";
+
+  message.textContent =
+    "WITHDRAWAL PREVIEW\n" +
+    "Asset: " + asset + "\n" +
+    "Network: " + network + "\n" +
+    "Amount: " + amount + " " + asset + "\n" +
+    "Bank: " + bank + "\n" +
+    "Account: " + maskedAccount + "\n" +
+    "Account name: " + accountName + "\n\n" +
+    "Demo only. No withdrawal has been processed or saved.";
+
+  message.style.whiteSpace = "pre-line";
   message.style.display = "block";
 }
-
 function submitTask(event) {
   event.preventDefault();
 
