@@ -113,7 +113,43 @@ main{padding-bottom:90px}
  <button onclick="openWallet()">◈<br>Wallet</button>
  <button onclick="alert('Profile coming soon')">●<br>Profile</button>
 </nav>
+function openTransfer(type) {
+  document.getElementById('walletScreen').style.display = 'none';
+  document.getElementById('transferScreen').style.display = 'block';
 
+  const sending = type === 'send';
+
+  document.getElementById('transferTitle').textContent =
+    sending ? 'Send Crypto' : 'Receive Crypto';
+
+  document.getElementById('sendFields').style.display =
+    sending ? 'block' : 'none';
+
+  document.getElementById('receiveFields').style.display =
+    sending ? 'none' : 'block';
+
+  document.getElementById('transferMessage').textContent =
+    sending ? '' : 'Demo only. No real receiving address is available yet.';
+}
+
+function backToWallet() {
+  document.getElementById('transferScreen').style.display = 'none';
+  document.getElementById('walletScreen').style.display = 'block';
+}
+
+function submitTransfer() {
+  const amount = document.getElementById('transferAmount').value;
+  const address = document.getElementById('recipientAddress').value;
+
+  if (!amount || Number(amount) <= 0 || !address) {
+    document.getElementById('transferMessage').textContent =
+      'Please enter a valid amount and recipient address.';
+    return;
+  }
+
+  document.getElementById('transferMessage').textContent =
+    'Demo only. No cryptocurrency has been sent.';
+}
 <script>
 function showSection(id){
  const section=document.getElementById(id);
@@ -200,10 +236,10 @@ console.log("SendMe Supabase connection ready");
   </div>
 
   <div class="wallet-actions">
-    <button onclick="walletDemo('Send')">Send</button>
-    <button onclick="walletDemo('Receive')">Receive</button>
-    <button onclick="walletDemo('Withdraw')">Withdraw</button>
-  </div>
+  <button onclick="openTransfer('send')">Send</button>
+  <button onclick="openTransfer('receive')">Receive</button>
+  <button onclick="walletDemo('Withdraw')">Withdraw</button>
+</div>
 
   <h3>Your assets</h3>
 
@@ -214,7 +250,33 @@ console.log("SendMe Supabase connection ready");
     <div class="wallet-asset"><span>◎ USD Coin (USDC)</span><b>0 USDC</b></div>
   </div>
 </section>
+<section class="wallet-screen" id="transferScreen">
+  <h2 id="transferTitle">Send Crypto</h2>
 
+  <label>Choose cryptocurrency</label>
+  <select id="transferCoin">
+    <option>BTC</option>
+    <option>ETH</option>
+    <option>USDT</option>
+    <option>USDC</option>
+  </select>
+
+  <div id="sendFields">
+    <p>Recipient wallet address</p>
+    <input id="recipientAddress" placeholder="Enter wallet address">
+    <p>Amount</p>
+    <input id="transferAmount" type="number" placeholder="Enter amount">
+  </div>
+
+  <div id="receiveFields" style="display:none">
+    <p>Your demo receiving address</p>
+    <div id="demoAddress">Demo address not generated</div>
+  </div>
+
+  <button onclick="submitTransfer()">Continue</button>
+  <button onclick="backToWallet()">Back to Wallet</button>
+  <p id="transferMessage"></p>
+</section>
 <script>
 function walletDemo(action) {
   alert(action + " is a demo feature. Real wallet transactions are not enabled yet.");
