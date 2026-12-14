@@ -142,7 +142,35 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <div class="logo">Send<span>Me</span></div>
   <div class="header-label">You Send It. We Get It Done.</div>
 </header>
+<section id="depositScreen" class="screen">
+  <div class="card">
+    <h2>Deposit Crypto</h2>
+    <p>Select the cryptocurrency you want to deposit.</p>
 
+    <label>Choose asset</label>
+    <select id="depositAsset">
+      <option value="BTC">Bitcoin (BTC)</option>
+      <option value="ETH">Ethereum (ETH)</option>
+      <option value="USDT">Tether (USDT)</option>
+      <option value="USDC">USD Coin (USDC)</option>
+    </select>
+
+    <div class="notice">
+      Your deposit address will appear here after secure wallet provider integration.
+      Do not send funds to an unverified address.
+    </div>
+
+    <button class="primary full" onclick="showDepositInstructions()">
+      Continue
+    </button>
+
+    <button class="secondary full" onclick="showScreen('walletScreen')">
+      Back to Wallet
+    </button>
+
+    <div id="depositMessage" class="notice" style="display:none"></div>
+  </div>
+</section>
 <main>
   
 <section id="authScreen" class="screen active">
@@ -187,6 +215,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
       <button class="primary" onclick="openTransfer('send')">Send</button>
       <button class="secondary" onclick="openTransfer('receive')">Receive</button>
     </div>
+    <button class="primary full" onclick="showScreen('depositScreen')">
+  Deposit
+</button>
   </div>
 
   <h2>Quick actions</h2>
@@ -695,6 +726,16 @@ async function loadTransactionHistory() {
     container.appendChild(item);
   });
 }  
+ function showDepositInstructions() {
+  const asset = document.getElementById("depositAsset").value;
+  const message = document.getElementById("depositMessage");
+
+  message.textContent =
+    "You selected " + asset +
+    ". Your secure deposit address is not available yet. Please wait until SendMe connects an authorised wallet provider.";
+
+  message.style.display = "block";
+} 
 </script>
 
 </body>
