@@ -283,6 +283,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
       <div><div class="asset-name">Bitcoin</div><div class="asset-symbol">BTC</div></div>
       <div class="asset-value">$0.00</div>
     </div>
+    <div id="walletDatabaseStatus" class="notice">
+  Loading your wallet accounts...
+</div>
     <div class="asset">
       <div><div class="asset-name">Ethereum</div><div class="asset-symbol">ETH</div></div>
       <div class="asset-value">$0.00</div>
@@ -418,7 +421,10 @@ function showScreen(id, button) {
 
   const target = document.getElementById(id);
   if (target) target.classList.add("active");
-
+  if (id === "walletScreen") {
+  loadWalletAccounts();
+}
+  
   document.querySelectorAll("nav button").forEach(item => {
     item.classList.remove("active");
   });
@@ -582,7 +588,39 @@ document.getElementById("authForm").addEventListener("submit", async function(ev
     button.disabled = false;
     button.textContent = isSignUpMode ? "Create Account" : "Log In";
   }
-});  
+});
+async function loadWalletAccounts() {
+  const status = document.getElementById("walletDatabaseStatus");
+
+  if (!supabaseClient) {
+    status.textContent = "Supabase is not connected.";
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    status.textContent = "Please log in to view your wallet accounts.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("wallets")
+    .select("asset")
+    .eq("user_id", user.id);
+
+  if (error) {
+    status.textContent = "Could not load wallet accounts: " + error.message;
+    return;
+  }
+
+  const assets = data.map(wallet => wallet.asset);
+
+  status.textContent = assets.length
+    ? "Your Supabase wallet accounts are connected: " + assets.join(", ")
+    : "No wallet accounts found for this user.";
+}  
 </script>
 
 </body>
