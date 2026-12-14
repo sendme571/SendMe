@@ -113,6 +113,23 @@ main{padding-bottom:90px}
  <button onclick="openWallet()">◈<br>Wallet</button>
  <button onclick="alert('Profile coming soon')">●<br>Profile</button>
 </nav>
+
+<script>
+function showSection(id){
+ const section=document.getElementById(id);
+ if(section) section.scrollIntoView({behavior:'smooth'});
+}
+
+function openWallet(){
+ document.getElementById('walletScreen').style.display='block';
+ document.getElementById('walletScreen').scrollIntoView({
+   behavior:'smooth'
+ });
+}
+
+function walletDemo(action){
+ alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
+}
 function openTransfer(type) {
   document.getElementById('walletScreen').style.display = 'none';
   document.getElementById('transferScreen').style.display = 'block';
@@ -149,23 +166,7 @@ function submitTransfer() {
 
   document.getElementById('transferMessage').textContent =
     'Demo only. No cryptocurrency has been sent.';
-}
-<script>
-function showSection(id){
- const section=document.getElementById(id);
- if(section) section.scrollIntoView({behavior:'smooth'});
-}
-
-function openWallet(){
- document.getElementById('walletScreen').style.display='block';
- document.getElementById('walletScreen').scrollIntoView({
-   behavior:'smooth'
- });
-}
-
-function walletDemo(action){
- alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
-}
+} 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
