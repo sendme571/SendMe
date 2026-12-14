@@ -396,7 +396,13 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
       <option>BTC</option>
       <option>ETH</option>
     </select>
-
+<label>Network</label>
+<select id="withdrawNetwork">
+  <option value="ERC20">Ethereum (ERC20)</option>
+  <option value="TRC20">Tron (TRC20)</option>
+  <option value="POLYGON">Polygon</option>
+  <option value="BITCOIN">Bitcoin Network</option>
+</select>
     <label>Amount</label>
     <input id="withdrawAmount" type="number" min="0.000001" step="any" required placeholder="Enter amount">
 
