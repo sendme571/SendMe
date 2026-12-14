@@ -113,30 +113,29 @@ main{padding-bottom:90px}
  <button onclick="openWallet()">◈<br>Wallet</button>
  <button onclick="alert('Profile coming soon')">●<br>Profile</button>
 </nav>
-function openWallet() {
-  document.querySelectorAll('main section').forEach(section => {
-    section.style.display = 'none';
-  });
 
-  document.querySelectorAll('.wallet-screen').forEach(screen => {
-    screen.style.display = 'block';
-  });
-
-  document.getElementById('walletScreen').scrollIntoView({
-    behavior: 'smooth'
-  });
-}
 <script>
 function showSection(id){
  const section=document.getElementById(id);
  if(section) section.scrollIntoView({behavior:'smooth'});
 }
+
+function openWallet(){
+ document.getElementById('walletScreen').style.display='block';
+ document.getElementById('walletScreen').scrollIntoView({
+   behavior:'smooth'
+ });
+}
+
+function walletDemo(action){
+ alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
+}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = (https://yupaqvuanuejqfoehjjl.supabase.co);
-const SUPABASE_KEY = sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9;
+const SUPABASE_URL = "(https://yupaqvuanuejqfoehjjl.supabase.co)";
+const SUPABASE_KEY = "sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
