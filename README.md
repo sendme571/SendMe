@@ -218,6 +218,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <button class="primary full" onclick="showScreen('depositScreen')">
   Deposit
 </button>
+    <button class="primary full" onclick="showScreen('withdrawScreen')">
+  Withdraw
+</button>
   </div>
 
   <h2>Quick actions</h2>
