@@ -144,9 +144,38 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 </header>
 
 <main>
+  
+<section id="authScreen" class="screen active">
+  <div class="card">
+    <h2 id="authHeading">Welcome to SendMe</h2>
+    <p id="authDescription">Sign in to continue.</p>
 
+    <form id="authForm">
+      <div id="nameField" style="display:none">
+        <label>Full name</label>
+        <input id="authName" placeholder="Your full name">
+      </div>
+
+      <label>Email address</label>
+      <input id="authEmail" type="email" required placeholder="Enter your email">
+
+      <label>Password</label>
+      <input id="authPassword" type="password" required minlength="6" placeholder="Enter your password">
+
+      <button class="primary full" type="submit" id="authButton">Log In</button>
+    </form>
+
+    <button class="secondary full" onclick="toggleAuthMode()" id="authToggle">
+      Create a new account
+    </button>
+
+    <button class="back" onclick="resetPassword()">Forgot password?</button>
+
+    <div id="authMessage" class="notice" style="display:none"></div>
+  </div>
+</section>
 <!-- HOME -->
-<section id="homeScreen" class="screen active">
+<section id="homeScreen" class="screen">
   <h2>Welcome to SendMe</h2>
   <p>Your tasks, conversations and payments in one place.</p>
 
@@ -463,6 +492,97 @@ function submitTask(event) {
     ". This task has not been published.";
   message.style.display = "block";
 }
+let isSignUpMode = false;
+
+function toggleAuthMode() {
+  isSignUpMode = !isSignUpMode;
+
+  document.getElementById("authHeading").textContent =
+    isSignUpMode ? "Create your SendMe account" : "Welcome to SendMe";
+
+  document.getElementById("authDescription").textContent =
+    isSignUpMode ? "Register to get started." : "Sign in to continue.";
+
+  document.getElementById("authButton").textContent =
+    isSignUpMode ? "Create Account" : "Log In";
+
+  document.getElementById("authToggle").textContent =
+    isSignUpMode ? "Already have an account? Log in" : "Create a new account";
+
+  document.getElementById("nameField").style.display =
+    isSignUpMode ? "block" : "none";
+
+  document.getElementById("authMessage").style.display = "none";
+}
+
+async function resetPassword() {
+  const email = document.getElementById("authEmail").value.trim();
+
+  if (!email) {
+    alert("Enter your email address first.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+
+  alert(error ? error.message : "Password reset instructions requested. Check your email.");
+}
+
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!supabaseClient) {
+    alert("Supabase is not connected. Please check your configuration.");
+    return;
+  }
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const fullName = document.getElementById("authName").value.trim();
+
+  const button = document.getElementById("authButton");
+  const message = document.getElementById("authMessage");
+
+  button.disabled = true;
+  button.textContent = "Please wait...";
+
+  try {
+    let result;
+
+    if (isSignUpMode) {
+      result = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName }
+        }
+      });
+    } else {
+      result = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    if (isSignUpMode && !result.data.session) {
+      message.textContent = "Account created. Check your email to confirm your account before logging in.";
+      message.style.display = "block";
+    } else {
+      message.textContent = "Welcome to SendMe!";
+      message.style.display = "block";
+      showScreen("homeScreen");
+    }
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.display = "block";
+  } finally {
+    button.disabled = false;
+    button.textContent = isSignUpMode ? "Create Account" : "Log In";
+  }
+});  
 </script>
 
 </body>
