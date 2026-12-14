@@ -354,7 +354,13 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
         <option>USDT</option>
         <option>USDC</option>
       </select>
-
+<label>Blockchain network</label>
+<select id="sendNetwork">
+  <option value="BITCOIN">Bitcoin Network</option>
+  <option value="ERC20">Ethereum (ERC20)</option>
+  <option value="TRC20">Tron (TRC20)</option>
+  <option value="POLYGON">Polygon</option>
+</select>
       <label>Recipient wallet address</label>
       <input id="sendAddress" placeholder="Enter wallet address" required>
 
@@ -501,6 +507,7 @@ function submitTransfer(event) {
   const amount = Number(document.getElementById("sendAmount").value);
   const address = document.getElementById("sendAddress").value.trim();
   const coin = document.getElementById("sendCoin").value;
+  const network = document.getElementById("sendNetwork").value;
 
   if (!address || !Number.isFinite(amount) || amount <= 0) {
     alert("Please enter a valid wallet address and amount.");
@@ -508,10 +515,18 @@ function submitTransfer(event) {
   }
 
   const message = document.getElementById("transferMessage");
-  message.textContent = "Demo only: your " + amount + " " + coin + " transfer has not been sent. No cryptocurrency was moved.";
+
+  message.textContent =
+    "TRANSFER PREVIEW\n" +
+    "Cryptocurrency: " + coin + "\n" +
+    "Network: " + network + "\n" +
+    "Amount: " + amount + " " + coin + "\n" +
+    "Recipient: " + address + "\n\n" +
+    "Demo only. No cryptocurrency has been sent or moved.";
+
+  message.style.whiteSpace = "pre-line";
   message.style.display = "block";
 }
-
 function submitWithdrawal(event) {
   event.preventDefault();
 
