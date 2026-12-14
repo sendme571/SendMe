@@ -126,7 +126,7 @@ function openWallet(){
    behavior:'smooth'
  });
 }
-<script>
+</script>
 function walletDemo(action){
  alert(action + ' is a demo feature. Real wallet transactions are not enabled yet.');
 }
