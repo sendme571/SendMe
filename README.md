@@ -286,6 +286,11 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <div id="walletDatabaseStatus" class="notice">
   Loading your wallet accounts...
 </div>
+ <h2>Transaction History</h2>
+
+<div id="transactionHistory" class="card">
+  <p>Loading transactions...</p>
+</div>   
     <div class="asset">
       <div><div class="asset-name">Ethereum</div><div class="asset-symbol">ETH</div></div>
       <div class="asset-value">$0.00</div>
@@ -423,6 +428,7 @@ function showScreen(id, button) {
   if (target) target.classList.add("active");
   if (id === "walletScreen") {
   loadWalletAccounts();
+  loadTransactionHistory();
 }
   
   document.querySelectorAll("nav button").forEach(item => {
@@ -620,6 +626,74 @@ async function loadWalletAccounts() {
   status.textContent = assets.length
     ? "Your Supabase wallet accounts are connected: " + assets.join(", ")
     : "No wallet accounts found for this user.";
+} 
+async function loadTransactionHistory() {
+  const container = document.getElementById("transactionHistory");
+
+  if (!container || !supabaseClient) return;
+
+  container.textContent = "Loading transactions...";
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    container.textContent = "Please log in to view transactions.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("wallet_transactions")
+    .select("asset, amount, direction, status, description, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    container.textContent = "Could not load transactions: " + error.message;
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data || data.length === 0) {
+    container.textContent = "No transactions yet.";
+    return;
+  }
+
+  data.forEach(tx => {
+    const item = document.createElement("div");
+    item.className = "asset";
+
+    const details = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "asset-name";
+    name.textContent = tx.direction.toUpperCase() + " · " + tx.asset;
+
+    const description = document.createElement("div");
+    description.className = "asset-symbol";
+    description.textContent = tx.description || "Wallet transaction";
+
+    const date = document.createElement("div");
+    date.className = "asset-symbol";
+    date.textContent = new Date(tx.created_at).toLocaleString();
+
+    details.append(name, description, date);
+
+    const amount = document.createElement("div");
+    amount.className = "asset-value";
+    amount.textContent = tx.amount + " " + tx.asset;
+
+    const status = document.createElement("div");
+    status.className = "asset-symbol";
+    status.textContent = tx.status;
+
+    const right = document.createElement("div");
+    right.append(amount, status);
+
+    item.append(details, right);
+    container.appendChild(item);
+  });
 }  
 </script>
 
