@@ -110,10 +110,22 @@ main{padding-bottom:90px}
  <button class="active" onclick="showSection('home')">⌂<br>Home</button>
  <button onclick="showSection('tasks')">▤<br>Tasks</button>
  <button onclick="alert('Chat coming soon')">☏<br>Chat</button>
- <button onclick="alert('Wallet coming soon')">◈<br>Wallet</button>
+ <button onclick="openWallet()">◈<br>Wallet</button>
  <button onclick="alert('Profile coming soon')">●<br>Profile</button>
 </nav>
+function openWallet() {
+  document.querySelectorAll('main section').forEach(section => {
+    section.style.display = 'none';
+  });
 
+  document.querySelectorAll('.wallet-screen').forEach(screen => {
+    screen.style.display = 'block';
+  });
+
+  document.getElementById('walletScreen').scrollIntoView({
+    behavior: 'smooth'
+  });
+}
 <script>
 function showSection(id){
  const section=document.getElementById(id);
