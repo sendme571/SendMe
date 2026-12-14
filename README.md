@@ -250,7 +250,7 @@ console.log("SendMe Supabase connection ready");
     <div class="wallet-asset"><span>◎ USD Coin (USDC)</span><b>0 USDC</b></div>
   </div>
 </section>
-<section class="wallet-screen" id="transferScreen">
+<section class="wallet-screen" id="transferScreen" style="display:none;">
   <h2 id="transferTitle">Send Crypto</h2>
 
   <label>Choose cryptocurrency</label>
