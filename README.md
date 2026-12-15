@@ -193,7 +193,25 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <button class="secondary full" id="startTaskButton" style="display:none">
   Start Task
 </button>
+<button class="primary full" id="submitTaskButton" style="display:none">
+  Submit Completed Task
+</button>
   <div id="taskDetailsMessage" class="notice"></div>
+  <div id="submitTaskFields" style="display:none">
+  <h3>Submit Completed Work</h3>
+
+  <label>Completion report</label>
+  <textarea id="completionReport" rows="4"
+    placeholder="Describe the work you completed..." required></textarea>
+
+  <label>Evidence (photo URL)</label>
+  <input id="evidenceUrl" type="url"
+    placeholder="Paste a link to your evidence (optional)">
+
+  <button class="primary full" id="sendSubmissionButton">
+    Send Submission
+  </button>
+</div>
 </section>
 <main>
   
