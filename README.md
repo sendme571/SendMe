@@ -714,6 +714,8 @@ async function resetPassword() {
 document.getElementById("authForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
+  alert("Login button is responding!");
+
   if (!supabaseClient) {
     alert("Supabase is not connected. Please check your configuration.");
     return;
