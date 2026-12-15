@@ -886,11 +886,19 @@ async function loadTasks() {
       return;
     }
 
-    const { data, error } = await supabaseClient
-      .from("tasks")
-      .select("id, customer_id, title, category, description, location_text, budget_amount, currency_code, created_at")
-      .eq("status", "open")
-      .order("created_at", { ascending: false });
+    const { data: { user }, error: userError } =
+  await supabaseClient.auth.getUser();
+
+if (userError || !user) {
+  message.textContent = "Please log in first.";
+  return;
+}
+
+const { data, error } = await supabaseClient
+  .from("tasks")
+  .select("id, customer_id, worker_id, title, category, description, location_text, budget_amount, currency_code, status, created_at")
+  .or("status.eq.open,worker_id.eq." + user.id)
+  .order("created_at", { ascending: false });
 
     if (error) throw error;
 
