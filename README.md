@@ -1014,6 +1014,9 @@ if (
   approveButton.style.display = "block";
   approveButton.onclick = approveSelectedTask;
 }
+console.log("Task customer:", task.customer_id);
+console.log("Logged-in user:", currentUserId);
+console.log("Task status:", task.status);
   const disputeButton = document.getElementById("disputeTaskButton");
 
 disputeButton.style.display = "none";
