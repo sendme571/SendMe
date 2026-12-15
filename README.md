@@ -854,54 +854,52 @@ async function loadTasks() {
   const list = document.getElementById("taskList");
 
   list.replaceChildren();
-  message.textContent = "Loading available tasks...";
+  message.textContent = "Connecting to Supabase...";
 
-  if (!supabaseClient) {
-    message.textContent = "Supabase is not connected.";
-    return;
+  try {
+    if (!supabaseClient) {
+      message.textContent = "Supabase is not connected.";
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from("tasks")
+      .select("id, title, category, description, location_text, budget_amount, currency_code, created_at")
+      .eq("status", "open")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      message.textContent = "No open tasks available yet.";
+      return;
+    }
+
+    message.textContent = data.length + " task(s) available.";
+
+    data.forEach(task => {
+      const card = document.createElement("div");
+      card.className = "task";
+
+      const title = document.createElement("h3");
+      title.textContent = task.title;
+
+      const description = document.createElement("p");
+      description.textContent = task.description;
+
+      const location = document.createElement("p");
+      location.textContent = "Location: " + task.location_text;
+
+      const budget = document.createElement("p");
+      budget.textContent = "Budget: " + task.budget_amount + " " + task.currency_code;
+
+      card.append(title, description, location, budget);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    message.textContent = "Task loading error: " + error.message;
   }
-
-  const { data, error } = await supabaseClient
-    .from("tasks")
-    .select("id, title, category, description, location_text, budget_amount, currency_code, created_at")
-    .eq("status", "open")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    message.textContent = "Could not load tasks: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    message.textContent = "No open tasks available yet. Check back soon!";
-    return;
-  }
-
-  message.textContent = data.length + " task(s) available.";
-
-  data.forEach(task => {
-    const card = document.createElement("div");
-    card.className = "task";
-
-    const title = document.createElement("h3");
-    title.textContent = task.title;
-
-    const category = document.createElement("p");
-    category.textContent = "Category: " + (task.category || "Other");
-
-    const description = document.createElement("p");
-    description.textContent = task.description;
-
-    const location = document.createElement("p");
-    location.textContent = "Location: " + task.location_text;
-
-    const budget = document.createElement("p");
-    budget.textContent =
-      "Budget: " + task.budget_amount + " " + task.currency_code;
-
-    card.append(title, category, description, location, budget);
-    list.appendChild(card);
-  });
 }  
 </script>
 
