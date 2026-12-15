@@ -241,23 +241,17 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <section id="tasksScreen" class="screen">
   <button class="back" onclick="showScreen('homeScreen')">← Back</button>
   <h2>Browse Tasks</h2>
-  <p>Find tasks posted by other users.</p>
+<p>Find tasks posted by people around the world.</p>
 
-  <div class="task">
-    <h3>Property inspection</h3>
-    <p>Visit a property and provide photos and a short report.</p>
-    <p>Budget: To be agreed</p>
-    <button class="primary full" onclick="showPlaceholder('Task details')">View Task</button>
-  </div>
+<div id="taskListMessage" class="notice">
+  Loading available tasks...
+</div>
 
-  <div class="task">
-    <h3>Shopping assistance</h3>
-    <p>Purchase selected items and provide proof of delivery.</p>
-    <p>Budget: To be agreed</p>
-    <button class="primary full" onclick="showPlaceholder('Task details')">View Task</button>
-  </div>
+<div id="taskList"></div>
 
-  <div class="notice">These are sample tasks for demonstration. No real jobs are available yet.</div>
+<button class="secondary full" onclick="loadTasks()">
+  Refresh Tasks
+</button>
 </section>
 
 <!-- POST TASK -->
