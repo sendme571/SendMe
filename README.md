@@ -171,6 +171,28 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <div id="depositMessage" class="notice" style="display:none"></div>
   </div>
 </section>
+<!-- TASK DETAILS -->
+<section id="taskDetailsScreen" class="screen">
+  <button class="back" onclick="showScreen('tasksScreen')">
+    ← Back to Tasks
+  </button>
+
+  <h2 id="detailTaskTitle">Task Details</h2>
+
+  <div class="task">
+    <p id="detailTaskCategory"></p>
+    <p id="detailTaskDescription"></p>
+    <p id="detailTaskLocation"></p>
+    <p id="detailTaskBudget"></p>
+    <p id="detailTaskStatus"></p>
+  </div>
+
+  <button class="primary full" id="acceptTaskButton">
+    Accept Task
+  </button>
+
+  <div id="taskDetailsMessage" class="notice"></div>
+</section>
 <main>
   
 <section id="authScreen" class="screen active">
