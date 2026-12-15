@@ -930,6 +930,33 @@ list.appendChild(card);
     message.textContent = "Task loading error: " + error.message;
   }
 }  
+ let selectedTask = null;
+
+function showTaskDetails(task) {
+  selectedTask = task;
+
+  document.getElementById("detailTaskTitle").textContent =
+    task.title;
+
+  document.getElementById("detailTaskCategory").textContent =
+    "Category: " + (task.category || "Other");
+
+  document.getElementById("detailTaskDescription").textContent =
+    "Description: " + task.description;
+
+  document.getElementById("detailTaskLocation").textContent =
+    "Location: " + task.location_text;
+
+  document.getElementById("detailTaskBudget").textContent =
+    "Budget: " + task.budget_amount + " " + task.currency_code;
+
+  document.getElementById("detailTaskStatus").textContent =
+    "Status: " + task.status;
+
+  document.getElementById("taskDetailsMessage").textContent = "";
+
+  showScreen("taskDetailsScreen");
+} 
 </script>
 
 </body>
