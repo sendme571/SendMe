@@ -1278,7 +1278,10 @@ card.appendChild(resolveButton);
     "Worker's completion report:\n" +
     (task.completion_report || "No report provided.") + "\n\n" +
     "Evidence:\n" +
-    (task.evidence_url || "No evidence submitted.")
+    (task.evidence_url || "No evidence submitted.") + "\n\n" +
+    "Resolution status:\n" + dispute.status + "\n\n" +
+    "Administrator decision:\n" +
+    (dispute.resolution || "No decision recorded yet.")
   );
 }
   async function submitTaskDispute() {
