@@ -1219,8 +1219,46 @@ viewButton.addEventListener("click", () => {
 });
 
 card.appendChild(viewButton);
+    const resolveButton = document.createElement("button");
+resolveButton.className = "primary full";
+resolveButton.textContent = "Resolve Dispute";
+
+resolveButton.addEventListener("click", () => {
+  resolveAdminDispute(dispute);
+});
+
+card.appendChild(resolveButton);
     list.appendChild(card);
   });
+}
+  async function resolveAdminDispute(dispute) {
+  const resolution = prompt(
+    "Enter the administrator's decision:"
+  );
+
+  if (resolution === null) return;
+
+  if (resolution.trim().length < 10) {
+    alert("Please enter at least 10 characters.");
+    return;
+  }
+
+  const { error } = await supabaseClient.rpc(
+    "resolve_task_dispute",
+    {
+      p_dispute_id: dispute.id,
+      p_resolution: resolution.trim()
+    }
+  );
+
+  if (error) {
+    alert("Could not resolve dispute: " + error.message);
+    return;
+  }
+
+  alert("Dispute resolved successfully!");
+
+  loadAdminDisputes();
 }
   async function reviewAdminDispute(dispute) {
   const { data: task, error } = await supabaseClient
