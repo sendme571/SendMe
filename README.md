@@ -492,7 +492,9 @@ function showScreen(id, button) {
   loadWalletAccounts();
   loadTransactionHistory();
 }
-  
+  if (id === "tasksScreen") {
+  loadTasks();
+}
   document.querySelectorAll("nav button").forEach(item => {
     item.classList.remove("active");
   });
@@ -847,6 +849,60 @@ function showReceiveInstructions() {
   message.style.whiteSpace = "pre-line";
   message.style.display = "block";
 }
+async function loadTasks() {
+  const message = document.getElementById("taskListMessage");
+  const list = document.getElementById("taskList");
+
+  list.replaceChildren();
+  message.textContent = "Loading available tasks...";
+
+  if (!supabaseClient) {
+    message.textContent = "Supabase is not connected.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("tasks")
+    .select("id, title, category, description, location_text, budget_amount, currency_code, created_at")
+    .eq("status", "open")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Could not load tasks: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No open tasks available yet. Check back soon!";
+    return;
+  }
+
+  message.textContent = data.length + " task(s) available.";
+
+  data.forEach(task => {
+    const card = document.createElement("div");
+    card.className = "task";
+
+    const title = document.createElement("h3");
+    title.textContent = task.title;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (task.category || "Other");
+
+    const description = document.createElement("p");
+    description.textContent = task.description;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + task.location_text;
+
+    const budget = document.createElement("p");
+    budget.textContent =
+      "Budget: " + task.budget_amount + " " + task.currency_code;
+
+    card.append(title, category, description, location, budget);
+    list.appendChild(card);
+  });
+}  
 </script>
 
 </body>
