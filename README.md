@@ -204,6 +204,26 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   onclick="approveSelectedTask()">
   Approve Work
 </button>
+<button
+  id="disputeTaskButton"
+  class="secondary full"
+  style="display:none;"
+  onclick="showDisputeForm()">
+  Raise Dispute
+</button>
+
+<div id="disputeTaskFields" style="display:none;">
+  <textarea
+    id="disputeReason"
+    placeholder="Explain why you are disputing this work..."
+  ></textarea>
+
+  <button
+    class="primary full"
+    onclick="submitTaskDispute()">
+    Submit Dispute
+  </button>
+</div>
   <div id="submitTaskFields" style="display:none">
   <h3>Submit Completed Work</h3>
 
@@ -1042,6 +1062,10 @@ if (
 
   showScreen("taskDetailsScreen");
 }
+function showDisputeForm() {
+  document.getElementById("disputeTaskFields").style.display = "block";
+  document.getElementById("disputeTaskButton").style.display = "none";
+}  
 async function approveSelectedTask() {
   if (!selectedTask) return;
 
