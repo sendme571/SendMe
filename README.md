@@ -197,6 +197,13 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   Submit Completed Task
 </button>
   <div id="taskDetailsMessage" class="notice"></div>
+  <button
+  id="approveTaskButton"
+  class="primary full"
+  style="display:none;"
+  onclick="approveSelectedTask()">
+  Approve Work
+</button>
   <div id="submitTaskFields" style="display:none">
   <h3>Submit Completed Work</h3>
 
@@ -976,6 +983,17 @@ function showTaskDetails(task) {
     "Status: " + task.status;
 
   const message = document.getElementById("taskDetailsMessage");
+  const approveButton = document.getElementById("approveTaskButton");
+
+approveButton.style.display = "none";
+
+if (
+  task.status === "submitted" &&
+  task.customer_id === currentUserId
+) {
+  approveButton.style.display = "block";
+  approveButton.onclick = approveSelectedTask;
+}
   message.textContent = "";
 
   if (task.status === "submitted") {
@@ -1023,6 +1041,23 @@ function showTaskDetails(task) {
   }
 
   showScreen("taskDetailsScreen");
+}
+async function approveSelectedTask() {
+  if (!selectedTask) return;
+
+  const { error } = await supabaseClient.rpc("approve_task", {
+    p_task_id: selectedTask.id
+  });
+
+  if (error) {
+    alert("Could not approve work: " + error.message);
+    return;
+  }
+
+  alert("Work approved successfully!");
+
+  showScreen("tasksScreen");
+  loadTasks();
 }
 async function acceptSelectedTask() {
   const message = document.getElementById("taskDetailsMessage");
