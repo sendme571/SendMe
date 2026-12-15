@@ -1151,9 +1151,30 @@ async function acceptSelectedTask() {
   }
 
   const { error } = await supabaseClient.rpc("dispute_task", {
-    p_task_id: selectedTask.id,
-    p_reason: reason
+  p_task_id: selectedTask.id,
+  p_reason: reason
+});
+
+if (error) {
+  alert("Could not submit dispute: " + error.message);
+  return;
+}
+
+const { data: { user } } = await supabaseClient.auth.getUser();
+
+const { error: disputeError } = await supabaseClient
+  .from("task_disputes")
+  .insert({
+    task_id: selectedTask.id,
+    customer_id: user.id,
+    worker_id: selectedTask.worker_id,
+    reason: reason
   });
+
+if (disputeError) {
+  alert("Task disputed, but dispute record could not be saved: " + disputeError.message);
+  return;
+}
 
   if (error) {
     alert("Could not submit dispute: " + error.message);
