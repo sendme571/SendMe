@@ -1222,12 +1222,25 @@ card.appendChild(viewButton);
     list.appendChild(card);
   });
 }
-  function reviewAdminDispute(dispute) {
+  async function reviewAdminDispute(dispute) {
+  const { data: task, error } = await supabaseClient
+    .from("tasks")
+    .select("completion_report, evidence_url")
+    .eq("id", dispute.task_id)
+    .single();
+
+  if (error) {
+    alert("Could not load worker submission: " + error.message);
+    return;
+  }
+
   alert(
     "DISPUTE REVIEW\n\n" +
-    "Task ID: " + dispute.task_id + "\n\n" +
     "Customer complaint:\n" + dispute.reason + "\n\n" +
-    "Status: " + dispute.status
+    "Worker's completion report:\n" +
+    (task.completion_report || "No report provided.") + "\n\n" +
+    "Evidence:\n" +
+    (task.evidence_url || "No evidence submitted.")
   );
 }
   async function submitTaskDispute() {
