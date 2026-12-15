@@ -311,7 +311,12 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <section id="homeScreen" class="screen">
   <h2>Welcome to SendMe</h2>
   <p>Your tasks, conversations and payments in one place.</p>
-
+<button
+  class="secondary full"
+  onclick="showScreen('notificationsScreen'); loadNotifications();">
+  🔔 Notifications
+  <span id="unreadNotificationCount">0</span>
+</button>
   <div class="card balance-card">
     <div class="balance-label">Wallet balance</div>
     <div class="balance">$0.00</div>
@@ -604,6 +609,9 @@ function showScreen(id, button) {
   if (id === "walletScreen") {
   loadWalletAccounts();
   loadTransactionHistory();
+}
+  if (id === "homeScreen") {
+  loadUnreadNotificationCount();
 }
   if (id === "tasksScreen") {
   loadTasks();
@@ -1184,6 +1192,30 @@ async function acceptSelectedTask() {
 
   message.textContent = "Task accepted successfully!";
 } 
+  async function loadUnreadNotificationCount() {
+  const counter = document.getElementById("unreadNotificationCount");
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    counter.textContent = "0";
+    return;
+  }
+
+  const { count, error } = await supabaseClient
+    .from("notifications")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("is_read", false);
+
+  if (error) {
+    console.error("Notification count error:", error.message);
+    return;
+  }
+
+  counter.textContent = count || 0;
+}
 async function loadNotifications() {
   const message = document.getElementById("notificationMessage");
   const list = document.getElementById("notificationList");
