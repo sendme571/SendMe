@@ -916,7 +916,14 @@ async function loadTasks() {
       budget.textContent = "Budget: " + task.budget_amount + " " + task.currency_code;
 
       card.append(title, description, location, budget);
-      list.appendChild(card);
+
+const viewButton = document.createElement("button");
+viewButton.className = "primary full";
+viewButton.textContent = "View Task";
+viewButton.addEventListener("click", () => showTaskDetails(task));
+
+card.appendChild(viewButton);
+list.appendChild(card);
     });
 
   } catch (error) {
