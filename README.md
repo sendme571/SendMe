@@ -991,6 +991,16 @@ if (task.status === "assigned") {
   startButton.style.display = "block";
   startButton.onclick = startSelectedTask;
 }
+ const submitButton = document.getElementById("submitTaskButton");
+const submitFields = document.getElementById("submitTaskFields");
+
+submitButton.style.display = "none";
+submitFields.style.display = "none";
+
+if (task.status === "in_progress") {
+  submitButton.style.display = "block";
+  submitFields.style.display = "block";
+} 
 document.getElementById("acceptTaskButton").onclick = acceptSelectedTask;
 }
 async function acceptSelectedTask() {
@@ -1065,6 +1075,46 @@ async function acceptSelectedTask() {
   message.textContent = "Task started successfully!";
   button.style.display = "none";
 }
+document.getElementById("sendSubmissionButton").addEventListener("click", async function () {
+  const report = document.getElementById("completionReport").value.trim();
+  const evidence = document.getElementById("evidenceUrl").value.trim();
+  const message = document.getElementById("taskDetailsMessage");
+  const button = document.getElementById("sendSubmissionButton");
+
+  if (!selectedTask) {
+    message.textContent = "Please select a task first.";
+    return;
+  }
+
+  if (report.length < 10) {
+    message.textContent = "Please enter at least 10 characters in your report.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Submitting completed work...";
+
+  const { error } = await supabaseClient.rpc("submit_task", {
+    p_task_id: selectedTask.id,
+    p_report: report,
+    p_evidence_url: evidence || null
+  });
+
+  if (error) {
+    message.textContent = "Submission failed: " + error.message;
+    button.disabled = false;
+    return;
+  }
+
+  selectedTask.status = "submitted";
+
+  document.getElementById("detailTaskStatus").textContent =
+    "Status: submitted";
+
+  message.textContent = "Work submitted successfully! The customer can now review it.";
+
+  button.disabled = false;
+});  
 </script>
 
 </body>
