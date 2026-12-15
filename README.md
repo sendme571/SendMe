@@ -886,7 +886,7 @@ async function loadTasks() {
 
     const { data, error } = await supabaseClient
       .from("tasks")
-      .select("id, title, category, description, location_text, budget_amount, currency_code, created_at")
+      .select("id, customer_id, title, category, description, location_text, budget_amount, currency_code, created_at")
       .eq("status", "open")
       .order("created_at", { ascending: false });
 
@@ -993,10 +993,10 @@ async function acceptSelectedTask() {
     return;
   }
 
-  selectedTask.status = "accepted";
+  selectedTask.status = "assigned";
 
   document.getElementById("detailTaskStatus").textContent =
-    "Status: accepted";
+    "Status: assigned";
 
   message.textContent = "Task accepted successfully!";
 }  
