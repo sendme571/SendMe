@@ -240,6 +240,24 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </button>
 </div>
 </section>
+<section id="adminScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">
+    ← Back
+  </button>
+
+  <h2>SendMe Admin Dashboard</h2>
+  <p>Manage and review customer disputes.</p>
+
+  <div id="adminMessage" class="notice">
+    Loading admin dashboard...
+  </div>
+
+  <div id="adminDisputeList"></div>
+
+  <button class="secondary full" onclick="loadAdminDisputes()">
+    Refresh Disputes
+  </button>
+</section>
 <main>
   
 <section id="authScreen" class="screen active">
@@ -299,6 +317,11 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <button class="secondary" onclick="showScreen('walletScreen')">My Wallet</button>
     <button class="secondary" onclick="showPlaceholder('Chat')">Chat</button>
   </div>
+<button
+  class="secondary full"
+  onclick="showScreen('adminScreen'); loadAdminDisputes();">
+  Admin Dashboard
+</button>
 
   <h2>Recent activity</h2>
   <div class="card">
@@ -1140,6 +1163,55 @@ async function acceptSelectedTask() {
 
   message.textContent = "Task accepted successfully!";
 } 
+  async function loadAdminDisputes() {
+  const message = document.getElementById("adminMessage");
+  const list = document.getElementById("adminDisputeList");
+
+  list.replaceChildren();
+  message.textContent = "Checking administrator access...";
+
+  const { data: isAdmin, error: adminError } =
+    await supabaseClient.rpc("is_sendme_admin");
+
+  if (adminError || !isAdmin) {
+    message.textContent = "Access denied. Administrator permission required.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("task_disputes")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Could not load disputes: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No disputes available.";
+    return;
+  }
+
+  message.textContent = data.length + " dispute(s) found.";
+
+  data.forEach(dispute => {
+    const card = document.createElement("div");
+    card.className = "task";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Dispute: " + dispute.status;
+
+    const reason = document.createElement("p");
+    reason.textContent = "Reason: " + dispute.reason;
+
+    const task = document.createElement("p");
+    task.textContent = "Task ID: " + dispute.task_id;
+
+    card.append(heading, reason, task);
+    list.appendChild(card);
+  });
+}
   async function submitTaskDispute() {
   if (!selectedTask) return;
 
