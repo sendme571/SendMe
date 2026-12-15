@@ -1014,6 +1014,18 @@ if (
   approveButton.style.display = "block";
   approveButton.onclick = approveSelectedTask;
 }
+  const disputeButton = document.getElementById("disputeTaskButton");
+
+disputeButton.style.display = "none";
+
+document.getElementById("disputeTaskFields").style.display = "none";
+
+if (
+  task.status === "submitted" &&
+  task.customer_id === currentUserId
+) {
+  disputeButton.style.display = "block";
+}
   message.textContent = "";
 
   if (task.status === "submitted") {
@@ -1125,6 +1137,34 @@ async function acceptSelectedTask() {
 
   message.textContent = "Task accepted successfully!";
 } 
+  async function submitTaskDispute() {
+  if (!selectedTask) return;
+
+  const reason = document.getElementById("disputeReason").value.trim();
+
+  if (reason.length < 10) {
+    alert("Please explain the dispute in at least 10 characters.");
+    return;
+  }
+
+  const { error } = await supabaseClient.rpc("dispute_task", {
+    p_task_id: selectedTask.id,
+    p_reason: reason
+  });
+
+  if (error) {
+    alert("Could not submit dispute: " + error.message);
+    return;
+  }
+
+  alert("Dispute submitted successfully!");
+
+  document.getElementById("disputeReason").value = "";
+  document.getElementById("disputeTaskFields").style.display = "none";
+
+  showScreen("tasksScreen");
+  loadTasks();
+}
   async function startSelectedTask() {
   const message = document.getElementById("taskDetailsMessage");
   const button = document.getElementById("startTaskButton");
