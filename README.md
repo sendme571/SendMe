@@ -276,6 +276,38 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     Refresh Notifications
   </button>
 </section>
+<section id="profileScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">
+    ← Back
+  </button>
+
+  <h2>My Profile</h2>
+
+  <div class="card">
+    <div id="profileMessage" class="notice">
+      Your SendMe profile
+    </div>
+
+    <form id="profileForm">
+      <label>Full Name</label>
+      <input id="profileName" type="text" required>
+
+      <label>Country</label>
+      <input id="profileCountry" type="text">
+
+      <label>City</label>
+      <input id="profileCity" type="text">
+
+      <label>About Me</label>
+      <textarea id="profileBio"
+        placeholder="Tell people a little about yourself..."></textarea>
+
+      <button type="submit" class="primary full">
+        Save Profile
+      </button>
+    </form>
+  </div>
+</section>
 <main>
   
 <section id="authScreen" class="screen active">
@@ -340,6 +372,10 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <button class="secondary" onclick="showScreen('walletScreen')">My Wallet</button>
     <button class="secondary" onclick="showPlaceholder('Chat')">Chat</button>
   </div>
+  <button class="secondary full"
+  onclick="showScreen('profileScreen'); loadUserProfile();">
+  My Profile
+</button>
   <button class="secondary" onclick="showScreen('notificationsScreen'); loadNotifications();">
   Notifications
 </button>
@@ -845,6 +881,10 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
     button.textContent = isSignUpMode ? "Create Account" : "Log In";
   }
 });
+  document.getElementById("profileForm").addEventListener(
+  "submit",
+  saveUserProfile
+);
 async function loadWalletAccounts() {
   const status = document.getElementById("walletDatabaseStatus");
 
@@ -1215,6 +1255,70 @@ async function acceptSelectedTask() {
   }
 
   counter.textContent = count || 0;
+}
+  async function loadUserProfile() {
+  const message = document.getElementById("profileMessage");
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("user_profiles")
+    .select("full_name, country, city, bio")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    message.textContent = "Could not load profile: " + error.message;
+    return;
+  }
+
+  if (data) {
+    document.getElementById("profileName").value = data.full_name || "";
+    document.getElementById("profileCountry").value = data.country || "";
+    document.getElementById("profileCity").value = data.city || "";
+    document.getElementById("profileBio").value = data.bio || "";
+  }
+
+  message.textContent = "Your profile is ready.";
+}
+  async function saveUserProfile(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("profileMessage");
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  const profile = {
+    id: user.id,
+    full_name: document.getElementById("profileName").value.trim(),
+    country: document.getElementById("profileCountry").value.trim(),
+    city: document.getElementById("profileCity").value.trim(),
+    bio: document.getElementById("profileBio").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await supabaseClient
+    .from("user_profiles")
+    .upsert(profile, { onConflict: "id" });
+
+  if (error) {
+    message.textContent = "Could not save profile: " + error.message;
+    return;
+  }
+
+  message.textContent = "Profile saved successfully!";
 }
 async function loadNotifications() {
   const message = document.getElementById("notificationMessage");
