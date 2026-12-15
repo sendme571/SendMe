@@ -258,6 +258,24 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     Refresh Disputes
   </button>
 </section>
+<section id="notificationsScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">
+    ← Back
+  </button>
+
+  <h2>Notifications</h2>
+  <p>Stay updated on your tasks and disputes.</p>
+
+  <div id="notificationMessage" class="notice">
+    Loading notifications...
+  </div>
+
+  <div id="notificationList"></div>
+
+  <button class="secondary full" onclick="loadNotifications()">
+    Refresh Notifications
+  </button>
+</section>
 <main>
   
 <section id="authScreen" class="screen active">
@@ -317,6 +335,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <button class="secondary" onclick="showScreen('walletScreen')">My Wallet</button>
     <button class="secondary" onclick="showPlaceholder('Chat')">Chat</button>
   </div>
+  <button class="secondary" onclick="showScreen('notificationsScreen'); loadNotifications();">
+  Notifications
+</button>
 <button
   class="secondary full"
   onclick="showScreen('adminScreen'); loadAdminDisputes();">
@@ -1163,6 +1184,57 @@ async function acceptSelectedTask() {
 
   message.textContent = "Task accepted successfully!";
 } 
+async function loadNotifications() {
+  const message = document.getElementById("notificationMessage");
+  const list = document.getElementById("notificationList");
+
+  list.replaceChildren();
+  message.textContent = "Loading notifications...";
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("notifications")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Could not load notifications: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "No notifications yet.";
+    return;
+  }
+
+  message.textContent = data.length + " notification(s) found.";
+
+  data.forEach(notification => {
+    const card = document.createElement("div");
+    card.className = "task";
+
+    const heading = document.createElement("h3");
+    heading.textContent = notification.title;
+
+    const details = document.createElement("p");
+    details.textContent = notification.message;
+
+    const status = document.createElement("p");
+    status.textContent = notification.is_read ? "Read" : "Unread";
+
+    card.append(heading, details, status);
+
+    list.appendChild(card);
+  });
+}  
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
   const list = document.getElementById("adminDisputeList");
