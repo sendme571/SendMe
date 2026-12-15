@@ -1209,8 +1209,26 @@ async function acceptSelectedTask() {
     task.textContent = "Task ID: " + dispute.task_id;
 
     card.append(heading, reason, task);
+
+const viewButton = document.createElement("button");
+viewButton.className = "primary full";
+viewButton.textContent = "Review Dispute";
+
+viewButton.addEventListener("click", () => {
+  reviewAdminDispute(dispute);
+});
+
+card.appendChild(viewButton);
     list.appendChild(card);
   });
+}
+  function reviewAdminDispute(dispute) {
+  alert(
+    "DISPUTE REVIEW\n\n" +
+    "Task ID: " + dispute.task_id + "\n\n" +
+    "Customer complaint:\n" + dispute.reason + "\n\n" +
+    "Status: " + dispute.status
+  );
 }
   async function submitTaskDispute() {
   if (!selectedTask) return;
