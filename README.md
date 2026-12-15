@@ -911,7 +911,7 @@ if (userError || !user) {
   message.textContent = "Please log in first.";
   return;
 }
-
+currentUserId = user.id;
 const { data, error } = await supabaseClient
   .from("tasks")
   .select("id, customer_id, worker_id, title, category, description, location_text, budget_amount, currency_code, status, completion_report, evidence_url, created_at")
@@ -959,7 +959,7 @@ list.appendChild(card);
   }
 }  
  let selectedTask = null;
-
+let currentUserId = null;
 function showTaskDetails(task) {
   selectedTask = task;
 
@@ -1018,7 +1018,16 @@ if (task.status === "in_progress") {
   submitButton.style.display = "block";
   submitFields.style.display = "block";
 } 
-document.getElementById("acceptTaskButton").onclick = acceptSelectedTask;
+const acceptButton = document.getElementById("acceptTaskButton");
+
+acceptButton.style.display = "none";
+
+if (
+  task.status === "open" &&
+  task.customer_id !== currentUserId
+) {
+  acceptButton.style.display = "block";
+  acceptButton.onclick = acceptSelectedTask;
 }
 async function acceptSelectedTask() {
   const message = document.getElementById("taskDetailsMessage");
