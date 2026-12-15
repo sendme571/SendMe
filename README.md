@@ -711,10 +711,8 @@ async function resetPassword() {
   alert(error ? error.message : "Password reset instructions requested. Check your email.");
 }
 
-document.getElementById("authForm").addEventListener("submit", async function(event) {
+document.getElementById("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-
-  alert("Login button is responding!");
 
   if (!supabaseClient) {
     alert("Supabase is not connected. Please check your configuration.");
@@ -965,71 +963,66 @@ let currentUserId = null;
 function showTaskDetails(task) {
   selectedTask = task;
 
-  document.getElementById("detailTaskTitle").textContent =
-    task.title;
-
+  document.getElementById("detailTaskTitle").textContent = task.title;
   document.getElementById("detailTaskCategory").textContent =
     "Category: " + (task.category || "Other");
-
   document.getElementById("detailTaskDescription").textContent =
     "Description: " + task.description;
-
   document.getElementById("detailTaskLocation").textContent =
     "Location: " + task.location_text;
-
   document.getElementById("detailTaskBudget").textContent =
     "Budget: " + task.budget_amount + " " + task.currency_code;
-
   document.getElementById("detailTaskStatus").textContent =
     "Status: " + task.status;
-if (task.status === "submitted") {
-  document.getElementById("taskDetailsMessage").textContent =
-    "Worker's completion report: " +
-    (task.completion_report || "No report provided.");
 
-  const evidence = document.createElement("a");
-  evidence.textContent = "View submitted evidence";
-  evidence.href = task.evidence_url || "#";
-  evidence.target = "_blank";
-  evidence.rel = "noopener noreferrer";
+  const message = document.getElementById("taskDetailsMessage");
+  message.textContent = "";
 
-  if (task.evidence_url) {
-    document.getElementById("taskDetailsMessage")
-      .appendChild(document.createElement("br"));
-    document.getElementById("taskDetailsMessage")
-      .appendChild(evidence);
+  if (task.status === "submitted") {
+    message.textContent =
+      "Worker's completion report: " +
+      (task.completion_report || "No report provided.");
+
+    if (task.evidence_url) {
+      const evidence = document.createElement("a");
+      evidence.textContent = "View submitted evidence";
+      evidence.href = task.evidence_url;
+      evidence.target = "_blank";
+      evidence.rel = "noopener noreferrer";
+
+      message.appendChild(document.createElement("br"));
+      message.appendChild(evidence);
+    }
   }
-}
-  document.getElementById("taskDetailsMessage").textContent = "";
+
+  const startButton = document.getElementById("startTaskButton");
+  startButton.style.display = "none";
+
+  if (task.status === "assigned") {
+    startButton.style.display = "block";
+    startButton.onclick = startSelectedTask;
+  }
+
+  const submitButton = document.getElementById("submitTaskButton");
+  const submitFields = document.getElementById("submitTaskFields");
+
+  submitButton.style.display = "none";
+  submitFields.style.display = "none";
+
+  if (task.status === "in_progress") {
+    submitButton.style.display = "block";
+    submitFields.style.display = "block";
+  }
+
+  const acceptButton = document.getElementById("acceptTaskButton");
+  acceptButton.style.display = "none";
+
+  if (task.status === "open" && task.customer_id !== currentUserId) {
+    acceptButton.style.display = "block";
+    acceptButton.onclick = acceptSelectedTask;
+  }
 
   showScreen("taskDetailsScreen");
-  const startButton = document.getElementById("startTaskButton");
-startButton.style.display = "none";
-
-if (task.status === "assigned") {
-  startButton.style.display = "block";
-  startButton.onclick = startSelectedTask;
-}
- const submitButton = document.getElementById("submitTaskButton");
-const submitFields = document.getElementById("submitTaskFields");
-
-submitButton.style.display = "none";
-submitFields.style.display = "none";
-
-if (task.status === "in_progress") {
-  submitButton.style.display = "block";
-  submitFields.style.display = "block";
-} 
-const acceptButton = document.getElementById("acceptTaskButton");
-
-acceptButton.style.display = "none";
-
-if (
-  task.status === "open" &&
-  task.customer_id !== currentUserId
-) {
-  acceptButton.style.display = "block";
-  acceptButton.onclick = acceptSelectedTask;
 }
 async function acceptSelectedTask() {
   const message = document.getElementById("taskDetailsMessage");
