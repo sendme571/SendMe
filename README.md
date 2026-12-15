@@ -956,7 +956,50 @@ function showTaskDetails(task) {
   document.getElementById("taskDetailsMessage").textContent = "";
 
   showScreen("taskDetailsScreen");
-} 
+document.getElementById("acceptTaskButton").onclick = acceptSelectedTask;
+}
+async function acceptSelectedTask() {
+  const message = document.getElementById("taskDetailsMessage");
+  const button = document.getElementById("acceptTaskButton");
+
+  if (!selectedTask) {
+    message.textContent = "Please select a task first.";
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  if (selectedTask.customer_id === user.id) {
+    message.textContent = "You cannot accept your own task.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Accepting task...";
+
+  const { error } = await supabaseClient.rpc("accept_task", {
+    p_task_id: selectedTask.id
+  });
+
+  if (error) {
+    message.textContent = "Could not accept task: " + error.message;
+    button.disabled = false;
+    return;
+  }
+
+  selectedTask.status = "accepted";
+
+  document.getElementById("detailTaskStatus").textContent =
+    "Status: accepted";
+
+  message.textContent = "Task accepted successfully!";
+}  
 </script>
 
 </body>
