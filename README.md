@@ -190,7 +190,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <button class="primary full" id="acceptTaskButton">
     Accept Task
   </button>
-
+<button class="secondary full" id="startTaskButton" style="display:none">
+  Start Task
+</button>
   <div id="taskDetailsMessage" class="notice"></div>
 </section>
 <main>
@@ -956,6 +958,13 @@ function showTaskDetails(task) {
   document.getElementById("taskDetailsMessage").textContent = "";
 
   showScreen("taskDetailsScreen");
+  const startButton = document.getElementById("startTaskButton");
+startButton.style.display = "none";
+
+if (task.status === "assigned") {
+  startButton.style.display = "block";
+  startButton.onclick = startSelectedTask;
+}
 document.getElementById("acceptTaskButton").onclick = acceptSelectedTask;
 }
 async function acceptSelectedTask() {
@@ -999,7 +1008,37 @@ async function acceptSelectedTask() {
     "Status: assigned";
 
   message.textContent = "Task accepted successfully!";
-}  
+} 
+  async function startSelectedTask() {
+  const message = document.getElementById("taskDetailsMessage");
+  const button = document.getElementById("startTaskButton");
+
+  if (!selectedTask) {
+    message.textContent = "Please select a task first.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Starting task...";
+
+  const { error } = await supabaseClient.rpc("start_task", {
+    p_task_id: selectedTask.id
+  });
+
+  if (error) {
+    message.textContent = "Could not start task: " + error.message;
+    button.disabled = false;
+    return;
+  }
+
+  selectedTask.status = "in_progress";
+
+  document.getElementById("detailTaskStatus").textContent =
+    "Status: in_progress";
+
+  message.textContent = "Task started successfully!";
+  button.style.display = "none";
+}
 </script>
 
 </body>
