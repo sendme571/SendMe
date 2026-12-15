@@ -600,7 +600,6 @@ async function submitTask(event) {
     alert("Please log in before posting a task.");
     return;
   }
-
   const country = document.getElementById("taskCountry").value.trim();
   const city = document.getElementById("taskLocation").value.trim();
   const budget = Number(document.getElementById("taskBudget").value);
@@ -636,7 +635,6 @@ async function submitTask(event) {
 
   message.textContent = "Your worldwide task has been published successfully!";
   document.querySelector("#postScreen form").reset();
-}
 }
 let isSignUpMode = false;
 
