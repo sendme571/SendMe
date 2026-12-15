@@ -635,6 +635,7 @@ async function submitTask(event) {
 
   message.textContent = "Your worldwide task has been published successfully!";
   document.querySelector("#postScreen form").reset();
+  
 }
 let isSignUpMode = false;
 
