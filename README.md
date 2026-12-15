@@ -1281,6 +1281,7 @@ if (!notification.is_read) {
     }
 
     loadNotifications();
+    loadUnreadNotificationCount();
   });
 
   card.appendChild(readButton);
