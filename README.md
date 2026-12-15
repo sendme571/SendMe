@@ -1232,6 +1232,30 @@ async function loadNotifications() {
 
     card.append(heading, details, status);
 
+if (!notification.is_read) {
+  const readButton = document.createElement("button");
+  readButton.className = "secondary full";
+  readButton.textContent = "Mark as Read";
+
+  readButton.addEventListener("click", async () => {
+    const { error } = await supabaseClient
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notification.id);
+
+    if (error) {
+      alert("Could not mark notification as read: " + error.message);
+      return;
+    }
+
+    loadNotifications();
+  });
+
+  card.appendChild(readButton);
+}
+
+list.appendChild(card);
+
     list.appendChild(card);
   });
 }  
