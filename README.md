@@ -914,8 +914,8 @@ if (userError || !user) {
 
 const { data, error } = await supabaseClient
   .from("tasks")
-  .select("id, customer_id, worker_id, title, category, description, location_text, budget_amount, currency_code, status, created_at")
-  .or("status.eq.open,worker_id.eq." + user.id)
+  .select("id, customer_id, worker_id, title, category, description, location_text, budget_amount, currency_code, status, completion_report, evidence_url, created_at")
+  .or("status.eq.open,worker_id.eq." + user.id + ",customer_id.eq." + user.id)
   .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -980,7 +980,24 @@ function showTaskDetails(task) {
 
   document.getElementById("detailTaskStatus").textContent =
     "Status: " + task.status;
+if (task.status === "submitted") {
+  document.getElementById("taskDetailsMessage").textContent =
+    "Worker's completion report: " +
+    (task.completion_report || "No report provided.");
 
+  const evidence = document.createElement("a");
+  evidence.textContent = "View submitted evidence";
+  evidence.href = task.evidence_url || "#";
+  evidence.target = "_blank";
+  evidence.rel = "noopener noreferrer";
+
+  if (task.evidence_url) {
+    document.getElementById("taskDetailsMessage")
+      .appendChild(document.createElement("br"));
+    document.getElementById("taskDetailsMessage")
+      .appendChild(evidence);
+  }
+}
   document.getElementById("taskDetailsMessage").textContent = "";
 
   showScreen("taskDetailsScreen");
