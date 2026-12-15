@@ -282,8 +282,21 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <label>Task description</label>
     <textarea id="taskDescription" rows="4" required placeholder="Describe the task..."></textarea>
 
-    <label>Location</label>
-    <input id="taskLocation" placeholder="Where should the task happen?">
+    <label>Country</label>
+<input id="taskCountry" required placeholder="Enter country">
+
+<label>City or region</label>
+<input id="taskLocation" required placeholder="Enter city or region">
+
+<label>Task currency</label>
+<select id="taskCurrency">
+  <option value="USD">USD - US Dollar</option>
+  <option value="NGN">NGN - Nigerian Naira</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+  <option value="CAD">CAD - Canadian Dollar</option>
+  <option value="AUD">AUD - Australian Dollar</option>
+</select>
 
     <label>Budget</label>
     <input id="taskBudget" type="number" min="1" required placeholder="Enter your budget">
@@ -572,23 +585,58 @@ function submitWithdrawal(event) {
   message.style.whiteSpace = "pre-line";
   message.style.display = "block";
 }
-function submitTask(event) {
+async function submitTask(event) {
   event.preventDefault();
 
-  const title = document.getElementById("taskTitle").value.trim();
-  const category = document.getElementById("taskCategory").value;
-  const description = document.getElementById("taskDescription").value.trim();
-  const location = document.getElementById("taskLocation").value.trim();
-  const budget = document.getElementById("taskBudget").value;
+  if (!supabaseClient) {
+    alert("Supabase is not connected.");
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Please log in before posting a task.");
+    return;
+  }
+
+  const country = document.getElementById("taskCountry").value.trim();
+  const city = document.getElementById("taskLocation").value.trim();
+  const budget = Number(document.getElementById("taskBudget").value);
+
+  if (!country || !city || !Number.isFinite(budget) || budget <= 0) {
+    alert("Please enter a valid country, city and budget.");
+    return;
+  }
+
+  const task = {
+    customer_id: user.id,
+    title: document.getElementById("taskTitle").value.trim(),
+    category: document.getElementById("taskCategory").value,
+    description: document.getElementById("taskDescription").value.trim(),
+    location_text: city + ", " + country,
+    budget_amount: budget,
+    currency_code: document.getElementById("taskCurrency").value,
+    status: "open"
+  };
 
   const message = document.getElementById("taskMessage");
-  message.textContent =
-    "Demo preview: " + title +
-    " | " + category +
-    " | Budget: " + budget +
-    (location ? " | Location: " + location : "") +
-    ". This task has not been published.";
+  message.textContent = "Publishing task...";
   message.style.display = "block";
+
+  const { error } = await supabaseClient
+    .from("tasks")
+    .insert(task);
+
+  if (error) {
+    message.textContent = "Could not publish task: " + error.message;
+    return;
+  }
+
+  message.textContent = "Your worldwide task has been published successfully!";
+  document.querySelector("#postScreen form").reset();
+}
 }
 let isSignUpMode = false;
 
