@@ -1412,12 +1412,51 @@ list.appendChild(card);
     
   });
 } 
-  async function loadChats() {
+async function loadChats() {
   const list = document.getElementById("chatList");
 
-  list.innerHTML = `
-    <p class="small">No conversations yet.</p>
-  `;
+  list.innerHTML = `<p class="small">Loading conversations...</p>`;
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    list.innerHTML = `<p>Please log in first.</p>`;
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("conversation_members")
+    .select(`
+      conversation_id,
+      conversations (
+        id,
+        created_at
+      )
+    `)
+    .eq("user_id", user.id);
+
+  if (error) {
+    list.innerHTML = `<p>Could not load chats: ${error.message}</p>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = `<p class="small">No conversations yet.</p>`;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(item => {
+    const chat = document.createElement("div");
+    chat.className = "card";
+    chat.innerHTML = `
+      <p>Conversation</p>
+      <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
+    `;
+    list.appendChild(chat);
+  });
 }
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
