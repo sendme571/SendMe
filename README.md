@@ -975,12 +975,20 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
     if (isSignUpMode && !result.data.session) {
       message.textContent = "Account created. Check your email to confirm your account before logging in.";
       message.style.display = "block";
-    } else {
-      message.textContent = "Welcome to SendMe!";
-      message.style.display = "block";
-      showScreen("homeScreen");
-    }
+   } else {
+  message.textContent = "Welcome to SendMe!";
+  message.style.display = "block";
 
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error("Login succeeded, but your session could not be verified. Please try again.");
+  }
+
+  currentUserId = user.id;
+  showScreen("homeScreen");
+}
   } catch (error) {
     message.textContent = error.message;
     message.style.display = "block";
@@ -1000,8 +1008,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   document.getElementById("messageForm").addEventListener(
   "submit",
   sendMessage
-);
- } 
+); 
 async function loadWalletAccounts() {
   const status = document.getElementById("walletDatabaseStatus");
 
