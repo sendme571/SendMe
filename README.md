@@ -1725,9 +1725,14 @@ window.messageChannel = supabaseClient
   data.forEach(message => {
     const item = document.createElement("p");
 
-    item.textContent =
-      (message.sender_id === currentUserId ? "You: " : "Other user: ")
-      + message.body;
+    const time = new Date(message.created_at).toLocaleTimeString([], {
+  hour: "2-digit",
+  minute: "2-digit"
+});
+
+item.textContent =
+  (message.sender_id === currentUserId ? "You: " : "Other user: ")
+  + message.body + " · " + time;
 
     list.appendChild(item);
   });
@@ -1761,11 +1766,6 @@ window.messageChannel = supabaseClient
   }
 
   data.forEach(message => {
-    const item = document.createElement("p");
-    const time = new Date(message.created_at).toLocaleTimeString([], {
-  hour: "2-digit",
-  minute: "2-digit"
-});
 
 const time = new Date(message.created_at).toLocaleTimeString([], {
   hour: "2-digit",
