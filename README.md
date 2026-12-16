@@ -625,6 +625,27 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <div id="chatList">
       <p class="small">Your conversations will appear here.</p>
     </div>
+    <div id="messageScreen" style="display:none;">
+  <button class="back" onclick="closeConversation()">
+    ← Back to Chats
+  </button>
+
+  <h3>Conversation</h3>
+
+  <div id="messageList" class="card">
+    <p class="small">Your messages will appear here.</p>
+  </div>
+
+  <form id="messageForm">
+    <input
+      type="text"
+      id="messageInput"
+      placeholder="Type a message..."
+      required
+    >
+    <button type="submit" class="primary full">Send</button>
+  </form>
+</div>
   </div>
 </section>
 </main>
@@ -912,6 +933,10 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   document.getElementById("chatSearch").addEventListener(
   "input",
   searchSendMeUsers
+);
+  document.getElementById("messageForm").addEventListener(
+  "submit",
+  sendMessage
 );
 async function loadWalletAccounts() {
   const status = document.getElementById("walletDatabaseStatus");
@@ -1503,7 +1528,7 @@ async function loadChats() {
     results.appendChild(button);
   });
 }
-  async function startChatWithUser(otherUserId) {
+async function startChatWithUser(otherUserId) {
   const results = document.getElementById("chatSearchResults");
 
   results.textContent = "Starting conversation...";
@@ -1518,9 +1543,97 @@ async function loadChats() {
     return;
   }
 
-  results.textContent = "Conversation started successfully!";
+  results.textContent = "";
 
   await loadChats();
+  await openConversation(data);
+}
+  let activeConversationId = null;
+
+async function openConversation(conversationId) {
+  activeConversationId = conversationId;
+
+  document.getElementById("chatSearch").style.display = "none";
+  document.getElementById("chatSearchResults").style.display = "none";
+  document.getElementById("chatList").style.display = "none";
+  document.getElementById("messageScreen").style.display = "block";
+
+  const list = document.getElementById("messageList");
+  list.textContent = "Loading messages...";
+
+  const { data, error } = await supabaseClient
+    .from("messages")
+    .select("id, sender_id, body, created_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    list.textContent = "Could not load messages: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    list.textContent = "No messages yet. Start the conversation!";
+    return;
+  }
+
+  data.forEach(message => {
+    const item = document.createElement("p");
+    item.textContent =
+      (message.sender_id === currentUserId ? "You: " : "Other user: ")
+      + message.body;
+
+    list.appendChild(item);
+  });
+}
+
+function closeConversation() {
+  document.getElementById("messageScreen").style.display = "none";
+  document.getElementById("chatSearch").style.display = "block";
+  document.getElementById("chatSearchResults").style.display = "block";
+  document.getElementById("chatList").style.display = "block";
+
+  activeConversationId = null;
+}
+  async function sendMessage(event) {
+  event.preventDefault();
+
+  if (!activeConversationId) {
+    alert("Please open a conversation first.");
+    return;
+  }
+
+  const input = document.getElementById("messageInput");
+  const body = input.value.trim();
+
+  if (!body) return;
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("messages")
+    .insert({
+      conversation_id: activeConversationId,
+      sender_id: user.id,
+      body: body
+    });
+
+  if (error) {
+    alert("Message could not be sent: " + error.message);
+    return;
+  }
+
+  input.value = "";
+
+  await openConversation(activeConversationId);
 }
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
