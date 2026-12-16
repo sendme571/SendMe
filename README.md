@@ -1552,7 +1552,25 @@ async function startChatWithUser(otherUserId) {
 
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
+if (window.messageChannel) {
+  await supabaseClient.removeChannel(window.messageChannel);
+}
 
+window.messageChannel = supabaseClient
+  .channel("chat-" + conversationId)
+  .on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "messages",
+      filter: "conversation_id=eq." + conversationId
+    },
+    () => {
+      openConversation(conversationId);
+    }
+  )
+  .subscribe();
   document.getElementById("chatSearch").style.display = "none";
   document.getElementById("chatSearchResults").style.display = "none";
   document.getElementById("chatList").style.display = "none";
@@ -1596,6 +1614,10 @@ function closeConversation() {
   document.getElementById("chatList").style.display = "block";
 
   activeConversationId = null;
+}
+  if (window.messageChannel) {
+  supabaseClient.removeChannel(window.messageChannel);
+  window.messageChannel = null;
 }
   async function sendMessage(event) {
   event.preventDefault();
