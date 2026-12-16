@@ -1566,9 +1566,31 @@ window.messageChannel = supabaseClient
       table: "messages",
       filter: "conversation_id=eq." + conversationId
     },
-    () => {
-      openConversation(conversationId);
-    }
+    async () => {
+  const { data, error } = await supabaseClient
+    .from("messages")
+    .select("id, sender_id, body, created_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Realtime message error:", error.message);
+    return;
+  }
+
+  const list = document.getElementById("messageList");
+  list.innerHTML = "";
+
+  data.forEach(message => {
+    const item = document.createElement("p");
+
+    item.textContent =
+      (message.sender_id === currentUserId ? "You: " : "Other user: ")
+      + message.body;
+
+    list.appendChild(item);
+  });
+}
   )
   .subscribe();
   document.getElementById("chatSearch").style.display = "none";
