@@ -1500,6 +1500,7 @@ async function loadChats() {
 
   list.appendChild(chat);
 });
+  }
   async function searchSendMeUsers() {
   console.log("SendMe user search is running"); 
   const search = document.getElementById("chatSearch").value.trim();
