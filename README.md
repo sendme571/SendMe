@@ -1723,19 +1723,19 @@ window.messageChannel = supabaseClient
   list.innerHTML = "";
 
   data.forEach(message => {
-    const item = document.createElement("p");
+  const item = document.createElement("p");
 
-    const time = new Date(message.created_at).toLocaleTimeString([], {
-  hour: "2-digit",
-  minute: "2-digit"
-});
-
-item.textContent =
-  (message.sender_id === currentUserId ? "You: " : "Other user: ")
-  + message.body + " · " + time;
-
-    list.appendChild(item);
+  const time = new Date(message.created_at).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
   });
+
+  item.textContent =
+    (message.sender_id === currentUserId ? "You: " : "Other user: ")
+    + message.body + " · " + time;
+
+  list.appendChild(item);
+});
 }
   )
   .subscribe();
