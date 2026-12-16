@@ -614,7 +614,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <button onclick="showScreen('tasksScreen',this)"><span>▤</span>Tasks</button>
   <button onclick="showPlaceholder('Chat',this)"><span>◌</span>Chat</button>
   <button onclick="showScreen('walletScreen',this)"><span>◈</span>Wallet</button>
-  <button onclick="showPlaceholder('Profile',this)"><span>◎</span>Profile</button>
+  <button onclick="showScreen('profileScreen',this); loadUserProfile();">
+  <span>◎</span>Profile
+</button>
 </nav>
 
 <!-- Supabase connection setup -->
