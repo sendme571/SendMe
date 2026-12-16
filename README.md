@@ -1775,8 +1775,18 @@ let activeConversationId = null;
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
 
+  const { error: readError } = await supabaseClient.rpc(
+    "mark_conversation_read",
+    { p_conversation_id: conversationId }
+  );
+
+  if (readError) {
+    console.error("Could not mark messages as read:", readError.message);
+  }
+
   if (window.messageChannel) {
     await supabaseClient.removeChannel(window.messageChannel);
+    window.messageChannel = null;
   }
 
   document.getElementById("chatSearch").style.display = "none";
@@ -1790,7 +1800,7 @@ async function openConversation(conversationId) {
   // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
-    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type")
+    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
 
@@ -1823,59 +1833,61 @@ async function openConversation(conversationId) {
         bubble.appendChild(text);
       }
 
-     if (message.attachment_path) {
-  const { data: fileData, error: fileError } =
-    await supabaseClient.storage
-      .from("chat-files")
-      .createSignedUrl(message.attachment_path, 3600);
+      // Display attachments
+      if (message.attachment_path) {
+        const { data: fileData, error: fileError } =
+          await supabaseClient.storage
+            .from("chat-files")
+            .createSignedUrl(message.attachment_path, 3600);
 
-  if (!fileError && fileData?.signedUrl) {
+        if (!fileError && fileData?.signedUrl) {
 
-    if (message.attachment_type?.startsWith("image/")) {
-      const img = document.createElement("img");
-      img.src = fileData.signedUrl;
-      img.alt = message.attachment_name || "Shared image";
-      img.style.maxWidth = "100%";
-      img.style.borderRadius = "10px";
-      img.style.marginTop = "8px";
-      bubble.appendChild(img);
+          if (message.attachment_type?.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.src = fileData.signedUrl;
+            img.alt = message.attachment_name || "Shared image";
+            img.style.maxWidth = "100%";
+            img.style.borderRadius = "10px";
+            img.style.marginTop = "8px";
+            bubble.appendChild(img);
 
-    } else if (message.attachment_type?.startsWith("video/")) {
-      const video = document.createElement("video");
-      video.src = fileData.signedUrl;
-      video.controls = true;
-      video.preload = "metadata";
-      video.style.maxWidth = "100%";
-      video.style.borderRadius = "10px";
-      video.style.marginTop = "8px";
-      bubble.appendChild(video);
+          } else if (message.attachment_type?.startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = fileData.signedUrl;
+            video.controls = true;
+            video.preload = "metadata";
+            video.style.maxWidth = "100%";
+            video.style.borderRadius = "10px";
+            video.style.marginTop = "8px";
+            bubble.appendChild(video);
 
-    } else if (message.attachment_type?.startsWith("audio/")) {
-      const audio = document.createElement("audio");
-      audio.src = fileData.signedUrl;
-      audio.controls = true;
-      audio.preload = "metadata";
-      audio.style.display = "block";
-      audio.style.maxWidth = "100%";
-      audio.style.marginTop = "8px";
-      bubble.appendChild(audio);
+          } else if (message.attachment_type?.startsWith("audio/")) {
+            const audio = document.createElement("audio");
+            audio.src = fileData.signedUrl;
+            audio.controls = true;
+            audio.preload = "metadata";
+            audio.style.display = "block";
+            audio.style.maxWidth = "100%";
+            audio.style.marginTop = "8px";
+            bubble.appendChild(audio);
 
-    } else {
-      const link = document.createElement("a");
-      link.href = fileData.signedUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "📎 " + (message.attachment_name || "Download file");
-      bubble.appendChild(link);
-    }
+          } else {
+            const link = document.createElement("a");
+            link.href = fileData.signedUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "📎 " + (message.attachment_name || "Download file");
+            bubble.appendChild(link);
+          }
 
-  } else {
-    const fileNotice = document.createElement("small");
-    fileNotice.textContent = "Attachment unavailable";
-    bubble.appendChild(fileNotice);
-  }
-}
+        } else {
+          const fileNotice = document.createElement("small");
+          fileNotice.textContent = "Attachment unavailable";
+          bubble.appendChild(fileNotice);
+        }
+      }
 
+      // Message time
       const time = document.createElement("small");
       time.className = "message-time";
       time.textContent = new Date(message.created_at)
@@ -1885,6 +1897,21 @@ async function openConversation(conversationId) {
         });
 
       bubble.appendChild(time);
+
+      // Read receipts
+      if (isMine) {
+        const receipt = document.createElement("small");
+        receipt.className = "message-receipt";
+
+        receipt.textContent = message.read_at
+          ? "✓✓ Read"
+          : message.delivered_at
+            ? "✓✓ Delivered"
+            : "✓ Sent";
+
+        bubble.appendChild(receipt);
+      }
+
       row.appendChild(bubble);
       list.appendChild(row);
     }
@@ -1901,10 +1928,11 @@ async function openConversation(conversationId) {
       table: "messages",
       filter: "conversation_id=eq." + conversationId
     }, async () => {
+
       const { data: newMessages, error: refreshError } =
         await supabaseClient
           .from("messages")
-          .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type")
+          .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at")
           .eq("conversation_id", conversationId)
           .order("created_at", { ascending: true });
 
@@ -1977,10 +2005,10 @@ if (!allowed) {
   alert("This file type is not supported.");
   return;
 }
-    if (file.size > 10 * 1024 * 1024) {
-      alert("File must be smaller than 10 MB.");
-      return;
-    }
+    if (file.size > 50 * 1024 * 1024) {
+  alert("File must be smaller than 100 MB.");
+  return;
+}
 
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
