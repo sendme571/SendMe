@@ -1823,65 +1823,58 @@ async function openConversation(conversationId) {
         bubble.appendChild(text);
       }
 
-      if (message.attachment_path) {
-        const { data: fileData, error: fileError } =
-          await supabaseClient.storage
-            .from("chat-files")
-            .createSignedUrl(message.attachment_path, 3600);
+     if (message.attachment_path) {
+  const { data: fileData, error: fileError } =
+    await supabaseClient.storage
+      .from("chat-files")
+      .createSignedUrl(message.attachment_path, 3600);
 
-        if (!fileError && fileData?.signedUrl) {
-          if (message.attachment_type?.startsWith("image/")) {
-  const img = document.createElement("img");
-  img.src = fileData.signedUrl;
-  img.alt = message.attachment_name || "Shared image";
-  img.style.maxWidth = "100%";
-  img.style.borderRadius = "10px";
-  img.style.marginTop = "8px";
-  bubble.appendChild(img);
+  if (!fileError && fileData?.signedUrl) {
 
-if (message.attachment_type?.startsWith("image/")) {
-  const img = document.createElement("img");
-  img.src = fileData.signedUrl;
-  img.alt = message.attachment_name || "Shared image";
-  img.style.maxWidth = "100%";
-  img.style.borderRadius = "10px";
-  img.style.marginTop = "8px";
-  bubble.appendChild(img);
+    if (message.attachment_type?.startsWith("image/")) {
+      const img = document.createElement("img");
+      img.src = fileData.signedUrl;
+      img.alt = message.attachment_name || "Shared image";
+      img.style.maxWidth = "100%";
+      img.style.borderRadius = "10px";
+      img.style.marginTop = "8px";
+      bubble.appendChild(img);
 
-} else if (message.attachment_type?.startsWith("video/")) {
-  const video = document.createElement("video");
-  video.src = fileData.signedUrl;
-  video.controls = true;
-  video.preload = "metadata";
-  video.style.maxWidth = "100%";
-  video.style.borderRadius = "10px";
-  video.style.marginTop = "8px";
-  bubble.appendChild(video);
+    } else if (message.attachment_type?.startsWith("video/")) {
+      const video = document.createElement("video");
+      video.src = fileData.signedUrl;
+      video.controls = true;
+      video.preload = "metadata";
+      video.style.maxWidth = "100%";
+      video.style.borderRadius = "10px";
+      video.style.marginTop = "8px";
+      bubble.appendChild(video);
 
-} else if (message.attachment_type?.startsWith("audio/")) {
-  const audio = document.createElement("audio");
-  audio.src = fileData.signedUrl;
-  audio.controls = true;
-  audio.preload = "metadata";
-  audio.style.display = "block";
-  audio.style.maxWidth = "100%";
-  audio.style.marginTop = "8px";
-  bubble.appendChild(audio);
+    } else if (message.attachment_type?.startsWith("audio/")) {
+      const audio = document.createElement("audio");
+      audio.src = fileData.signedUrl;
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.style.display = "block";
+      audio.style.maxWidth = "100%";
+      audio.style.marginTop = "8px";
+      bubble.appendChild(audio);
 
-} else {
-  const link = document.createElement("a");
-  link.href = fileData.signedUrl;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "📎 " + (message.attachment_name || "Download file");
-  bubble.appendChild(link);
+    } else {
+      const link = document.createElement("a");
+      link.href = fileData.signedUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "📎 " + (message.attachment_name || "Download file");
+      bubble.appendChild(link);
+    }
+
+  } else {
+    const fileNotice = document.createElement("small");
+    fileNotice.textContent = "Attachment unavailable";
+    bubble.appendChild(fileNotice);
+  }
 }
-        } else {
-          const fileNotice = document.createElement("small");
-          fileNotice.textContent = "Attachment unavailable";
-          bubble.appendChild(fileNotice);
-        }
-      }
 
       const time = document.createElement("small");
       time.className = "message-time";
