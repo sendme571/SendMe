@@ -704,6 +704,10 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     placeholder="Type a message..."
   >
 
+  <button type="button" id="recordVoiceButton" class="secondary">
+    🎤 Record Voice
+  </button>
+
   <button type="submit" class="primary full">
     Send
   </button>
@@ -1997,6 +2001,105 @@ function closeConversation() {
 
   await openConversation(activeConversationId);
 }
+  let voiceRecorder = null;
+let voiceChunks = [];
+let isRecordingVoice = false;
+
+document.getElementById("recordVoiceButton").addEventListener("click", async () => {
+
+  const button = document.getElementById("recordVoiceButton");
+
+  if (!isRecordingVoice) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+      voiceChunks = [];
+
+      voiceRecorder = new MediaRecorder(stream);
+
+      voiceRecorder.ondataavailable = event => {
+        if (event.data.size > 0) {
+          voiceChunks.push(event.data);
+        }
+      };
+
+      voiceRecorder.onstop = async () => {
+        const audioBlob = new Blob(voiceChunks, {
+          type: voiceRecorder.mimeType || "audio/webm"
+        });
+
+        stream.getTracks().forEach(track => track.stop());
+
+        if (audioBlob.size > 10 * 1024 * 1024) {
+          alert("Voice note must be smaller than 10 MB.");
+          return;
+        }
+
+        const file = new File(
+          [audioBlob],
+          "voice-note-" + Date.now() + ".webm",
+          { type: audioBlob.type }
+        );
+
+        const { data: { user }, error: userError } =
+          await supabaseClient.auth.getUser();
+
+        if (userError || !user || !activeConversationId) {
+          alert("Please open a conversation and log in first.");
+          return;
+        }
+
+        const attachmentPath =
+          "conversations/" + activeConversationId +
+          "/" + user.id +
+          "/" + file.name;
+
+        const { error: uploadError } = await supabaseClient
+          .storage
+          .from("chat-files")
+          .upload(attachmentPath, file);
+
+        if (uploadError) {
+          alert("Voice upload failed: " + uploadError.message);
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("messages")
+          .insert({
+            conversation_id: activeConversationId,
+            sender_id: user.id,
+            body: "",
+            attachment_path: attachmentPath,
+            attachment_name: file.name,
+            attachment_type: file.type
+          });
+
+        if (error) {
+          alert("Voice message could not be sent: " + error.message);
+          return;
+        }
+
+        await openConversation(activeConversationId);
+      };
+
+      voiceRecorder.start();
+      isRecordingVoice = true;
+      button.textContent = "⏹ Stop Recording";
+
+    } catch (error) {
+      alert("Microphone access failed: " + error.message);
+    }
+
+  } else {
+    voiceRecorder.stop();
+    isRecordingVoice = false;
+    button.textContent = "🎤 Record Voice";
+  }
+
+});
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
   const list = document.getElementById("adminDisputeList");
