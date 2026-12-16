@@ -1486,10 +1486,9 @@ async function loadChats() {
     .limit(10);
 
   if (error) {
-    results.textContent = "Could not search users.";
-    return;
-  }
-
+  results.textContent = "Search error: " + error.message;
+  return;
+}
   results.innerHTML = "";
 
   data.forEach(person => {
