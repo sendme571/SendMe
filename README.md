@@ -1001,6 +1001,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   "submit",
   sendMessage
 );
+ } 
 async function loadWalletAccounts() {
   const status = document.getElementById("walletDatabaseStatus");
 
