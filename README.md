@@ -1727,65 +1727,11 @@ async function startChatWithUser(otherUserId) {
 
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
-if (window.messageChannel) {
-  await supabaseClient.removeChannel(window.messageChannel);
-}
 
-window.messageChannel = supabaseClient
-  .channel("chat-" + conversationId)
-  .on(
-    "postgres_changes",
-    {
-      event: "INSERT",
-      schema: "public",
-      table: "messages",
-      filter: "conversation_id=eq." + conversationId
-    },
-    async () => {
-  const { data, error } = await supabaseClient
-    .from("messages")
-    .select("id, sender_id, body, created_at")
-    .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    console.error("Realtime message error:", error.message);
-    return;
+  if (window.messageChannel) {
+    await supabaseClient.removeChannel(window.messageChannel);
   }
 
-  const list = document.getElementById("messageList");
-  list.innerHTML = "";
-
-  data.forEach(message => {
-  const row = document.createElement("div");
-  row.className = "message-row";
-
-  const isMine = message.sender_id === currentUserId;
-
-  row.classList.add(isMine ? "mine" : "theirs");
-
-  const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
-
-  const text = document.createElement("div");
-  text.textContent = message.body;
-
-  const time = document.createElement("small");
-  time.className = "message-time";
-  time.textContent = new Date(message.created_at)
-    .toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-
-  bubble.appendChild(text);
-  bubble.appendChild(time);
-  row.appendChild(bubble);
-  list.appendChild(row);
-});
-}
-  )
-  .subscribe();
   document.getElementById("chatSearch").style.display = "none";
   document.getElementById("chatSearchResults").style.display = "none";
   document.getElementById("chatList").style.display = "none";
@@ -1794,6 +1740,7 @@ window.messageChannel = supabaseClient
   const list = document.getElementById("messageList");
   list.textContent = "Loading messages...";
 
+  // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
     .select("id, sender_id, body, created_at")
@@ -1805,40 +1752,72 @@ window.messageChannel = supabaseClient
     return;
   }
 
-  list.innerHTML = "";
+  function displayMessages(messages) {
+    list.innerHTML = "";
 
-  if (!data || data.length === 0) {
-    list.textContent = "No messages yet. Start the conversation!";
-    return;
+    if (!messages || messages.length === 0) {
+      list.textContent = "No messages yet. Start the conversation!";
+      return;
+    }
+
+    messages.forEach(message => {
+      const row = document.createElement("div");
+      row.className = "message-row";
+
+      const isMine = message.sender_id === currentUserId;
+      row.classList.add(isMine ? "mine" : "theirs");
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+
+      const text = document.createElement("div");
+      text.textContent = message.body;
+
+      const time = document.createElement("small");
+      time.className = "message-time";
+      time.textContent = new Date(message.created_at)
+        .toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+      bubble.appendChild(text);
+      bubble.appendChild(time);
+      row.appendChild(bubble);
+      list.appendChild(row);
+    });
   }
 
-  data.forEach(message => {
-  const row = document.createElement("div");
-  row.className = "message-row";
+  displayMessages(data);
 
-  const isMine = message.sender_id === currentUserId;
+  // Listen for new messages
+  window.messageChannel = supabaseClient
+    .channel("chat-" + conversationId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "messages",
+        filter: "conversation_id=eq." + conversationId
+      },
+      async () => {
+        const { data: newMessages, error: refreshError } =
+          await supabaseClient
+            .from("messages")
+            .select("id, sender_id, body, created_at")
+            .eq("conversation_id", conversationId)
+            .order("created_at", { ascending: true });
 
-  row.classList.add(isMine ? "mine" : "theirs");
+        if (refreshError) {
+          console.error("Realtime message error:", refreshError.message);
+          return;
+        }
 
-  const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
-
-  const text = document.createElement("div");
-  text.textContent = message.body;
-
-  const time = document.createElement("small");
-  time.className = "message-time";
-  time.textContent = new Date(message.created_at)
-    .toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-
-  bubble.appendChild(text);
-  bubble.appendChild(time);
-  row.appendChild(bubble);
-  list.appendChild(row);
-});
+        displayMessages(newMessages);
+      }
+    )
+    .subscribe();
 }
 
 function closeConversation() {
