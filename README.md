@@ -6,6 +6,40 @@ SendMe - Chat and Task Marketplace App
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SendMe</title>
+  .message-row {
+  display: flex;
+  margin: 10px 0;
+}
+
+.message-row.mine {
+  justify-content: flex-end;
+}
+
+.message-row.theirs {
+  justify-content: flex-start;
+}
+
+.message-bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #172d49;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.message-row.mine .message-bubble {
+  background: #b8f34a;
+  color: #071426;
+}
+
+.message-time {
+  display: block;
+  font-size: 11px;
+  text-align: right;
+  margin-top: 5px;
+  opacity: 0.7;
+}
 <style>
 :root {
   --navy:#071426;
@@ -1723,18 +1757,31 @@ window.messageChannel = supabaseClient
   list.innerHTML = "";
 
   data.forEach(message => {
-  const item = document.createElement("p");
+  const row = document.createElement("div");
+  row.className = "message-row";
 
-  const time = new Date(message.created_at).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  const isMine = message.sender_id === currentUserId;
 
-  item.textContent =
-    (message.sender_id === currentUserId ? "You: " : "Other user: ")
-    + message.body + " · " + time;
+  row.classList.add(isMine ? "mine" : "theirs");
 
-  list.appendChild(item);
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+
+  const text = document.createElement("div");
+  text.textContent = message.body;
+
+  const time = document.createElement("small");
+  time.className = "message-time";
+  time.textContent = new Date(message.created_at)
+    .toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+  bubble.appendChild(text);
+  bubble.appendChild(time);
+  row.appendChild(bubble);
+  list.appendChild(row);
 });
 }
   )
@@ -1766,18 +1813,32 @@ window.messageChannel = supabaseClient
   }
 
   data.forEach(message => {
+  const row = document.createElement("div");
+  row.className = "message-row";
 
-const time = new Date(message.created_at).toLocaleTimeString([], {
-  hour: "2-digit",
-  minute: "2-digit"
+  const isMine = message.sender_id === currentUserId;
+
+  row.classList.add(isMine ? "mine" : "theirs");
+
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+
+  const text = document.createElement("div");
+  text.textContent = message.body;
+
+  const time = document.createElement("small");
+  time.className = "message-time";
+  time.textContent = new Date(message.created_at)
+    .toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+  bubble.appendChild(text);
+  bubble.appendChild(time);
+  row.appendChild(bubble);
+  list.appendChild(row);
 });
-
-item.textContent =
-  (message.sender_id === currentUserId ? "You: " : "Other user: ")
-  + message.body + " · " + time;
-
-    list.appendChild(item);
-  });
 }
 
 function closeConversation() {
