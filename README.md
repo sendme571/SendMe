@@ -1485,6 +1485,11 @@ async function loadChats() {
   list.innerHTML = "";
 
   data.forEach(item => {
+    chat.style.cursor = "pointer";
+
+chat.onclick = () => {
+  openConversation(item.conversation_id);
+};
     const chat = document.createElement("div");
     chat.className = "card";
     chat.innerHTML = `
