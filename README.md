@@ -1470,7 +1470,8 @@ async function loadChats() {
         conversation_members (
           user_id,
           user_profiles (
-            full_name
+            full_name,
+            avatar_url
           )
         )
       )
@@ -1488,9 +1489,7 @@ async function loadChats() {
   }
 
   list.innerHTML = "";
-console.log("Updated loadChats is running");
-console.log(data);
-  
+
   data.forEach(item => {
     const members = item.conversations.conversation_members || [];
 
@@ -1498,17 +1497,47 @@ console.log(data);
       member => member.user_id !== user.id
     );
 
-    const otherName =
-      otherMember?.user_profiles?.full_name || "SendMe User";
+    const otherProfile = otherMember?.user_profiles;
+    const otherName = otherProfile?.full_name || "SendMe User";
+    const avatarUrl = otherProfile?.avatar_url;
 
     const chat = document.createElement("div");
     chat.className = "card";
     chat.style.cursor = "pointer";
 
-    chat.innerHTML = `
-      <p>${otherName}</p>
-      <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
-    `;
+    const avatar = document.createElement("img");
+    avatar.src = avatarUrl || "";
+    avatar.alt = "";
+    avatar.style.width = "48px";
+    avatar.style.height = "48px";
+    avatar.style.borderRadius = "50%";
+    avatar.style.objectFit = "cover";
+    avatar.style.background = "#24364d";
+
+    if (!avatarUrl) {
+      avatar.style.display = "none";
+    }
+
+    const details = document.createElement("div");
+
+    const name = document.createElement("p");
+    name.textContent = otherName;
+
+    const date = document.createElement("small");
+    date.textContent =
+      new Date(item.conversations.created_at).toLocaleString();
+
+    details.appendChild(name);
+    details.appendChild(date);
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.gap = "12px";
+
+    row.appendChild(avatar);
+    row.appendChild(details);
+    chat.appendChild(row);
 
     chat.onclick = () => {
       openConversation(item.conversation_id);
