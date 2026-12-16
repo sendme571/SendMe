@@ -1450,7 +1450,6 @@ list.appendChild(card);
 } 
 async function loadChats() {
   const list = document.getElementById("chatList");
-
   list.innerHTML = `<p class="small">Loading conversations...</p>`;
 
   const { data: { user }, error: userError } =
@@ -1467,7 +1466,13 @@ async function loadChats() {
       conversation_id,
       conversations (
         id,
-        created_at
+        created_at,
+        conversation_members (
+          user_id,
+          user_profiles (
+            full_name
+          )
+        )
       )
     `)
     .eq("user_id", user.id);
@@ -1485,22 +1490,31 @@ async function loadChats() {
   list.innerHTML = "";
 
   data.forEach(item => {
-  const chat = document.createElement("div");
-  chat.className = "card";
-  chat.style.cursor = "pointer";
+    const members = item.conversations.conversation_members || [];
 
-  chat.innerHTML = `
-    <p>Conversation</p>
-    <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
-  `;
+    const otherMember = members.find(
+      member => member.user_id !== user.id
+    );
 
-  chat.onclick = () => {
-    openConversation(item.conversation_id);
-  };
+    const otherName =
+      otherMember?.user_profiles?.full_name || "SendMe User";
 
-  list.appendChild(chat);
-});
-  }
+    const chat = document.createElement("div");
+    chat.className = "card";
+    chat.style.cursor = "pointer";
+
+    chat.innerHTML = `
+      <p>${otherName}</p>
+      <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
+    `;
+
+    chat.onclick = () => {
+      openConversation(item.conversation_id);
+    };
+
+    list.appendChild(chat);
+  });
+}
   async function searchSendMeUsers() {
   console.log("SendMe user search is running"); 
   const search = document.getElementById("chatSearch").value.trim();
