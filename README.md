@@ -692,14 +692,22 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </div>
 
   <form id="messageForm">
-    <input
-      type="text"
-      id="messageInput"
-      placeholder="Type a message..."
-      required
-    >
-    <button type="submit" class="primary full">Send</button>
-  </form>
+  <input
+    type="file"
+    id="chatFileInput"
+    accept="image/*,.pdf,.doc,.docx,.txt"
+  >
+
+  <input
+    type="text"
+    id="messageInput"
+    placeholder="Type a message..."
+  >
+
+  <button type="submit" class="primary full">
+    Send
+  </button>
+</form>
 </div>
   </div>
 </section>
@@ -1750,7 +1758,7 @@ async function startChatWithUser(otherUserId) {
   await loadChats();
   await openConversation(data);
 }
-  let activeConversationId = null;
+let activeConversationId = null;
 
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
@@ -1770,7 +1778,7 @@ async function openConversation(conversationId) {
   // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
-    .select("id, sender_id, body, created_at")
+    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
 
@@ -1779,6 +1787,101 @@ async function openConversation(conversationId) {
     return;
   }
 
+  async function displayMessages(messages) {
+    list.innerHTML = "";
+
+    if (!messages || messages.length === 0) {
+      list.textContent = "No messages yet. Start the conversation!";
+      return;
+    }
+
+    for (const message of messages) {
+      const row = document.createElement("div");
+      row.className = "message-row";
+
+      const isMine = message.sender_id === currentUserId;
+      row.classList.add(isMine ? "mine" : "theirs");
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+
+      if (message.body) {
+        const text = document.createElement("div");
+        text.textContent = message.body;
+        bubble.appendChild(text);
+      }
+
+      if (message.attachment_path) {
+        const { data: fileData, error: fileError } =
+          await supabaseClient.storage
+            .from("chat-files")
+            .createSignedUrl(message.attachment_path, 3600);
+
+        if (!fileError && fileData?.signedUrl) {
+          if (message.attachment_type?.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.src = fileData.signedUrl;
+            img.alt = message.attachment_name || "Shared image";
+            img.style.maxWidth = "100%";
+            img.style.borderRadius = "10px";
+            img.style.marginTop = "8px";
+            bubble.appendChild(img);
+          } else {
+            const link = document.createElement("a");
+            link.href = fileData.signedUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "📎 " + (message.attachment_name || "Download file");
+            bubble.appendChild(link);
+          }
+        } else {
+          const fileNotice = document.createElement("small");
+          fileNotice.textContent = "Attachment unavailable";
+          bubble.appendChild(fileNotice);
+        }
+      }
+
+      const time = document.createElement("small");
+      time.className = "message-time";
+      time.textContent = new Date(message.created_at)
+        .toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+      bubble.appendChild(time);
+      row.appendChild(bubble);
+      list.appendChild(row);
+    }
+  }
+
+  await displayMessages(data);
+
+  // Listen for new messages
+  window.messageChannel = supabaseClient
+    .channel("chat-" + conversationId)
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "messages",
+      filter: "conversation_id=eq." + conversationId
+    }, async () => {
+      const { data: newMessages, error: refreshError } =
+        await supabaseClient
+          .from("messages")
+          .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type")
+          .eq("conversation_id", conversationId)
+          .order("created_at", { ascending: true });
+
+      if (refreshError) {
+        console.error("Realtime message error:", refreshError.message);
+        return;
+      }
+
+      await displayMessages(newMessages);
+    })
+    .subscribe();
+}
   function displayMessages(messages) {
     list.innerHTML = "";
 
@@ -1869,9 +1972,15 @@ function closeConversation() {
   }
 
   const input = document.getElementById("messageInput");
-  const body = input.value.trim();
+  const fileInput = document.getElementById("chatFileInput");
 
-  if (!body) return;
+  const body = input.value.trim();
+  const file = fileInput.files[0];
+
+  if (!body && !file) {
+    alert("Please type a message or select a file.");
+    return;
+  }
 
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
@@ -1881,12 +1990,60 @@ function closeConversation() {
     return;
   }
 
+  let attachmentPath = null;
+  let attachmentName = null;
+  let attachmentType = null;
+
+  if (file) {
+    const allowed =
+      file.type.startsWith("image/") ||
+      [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "text/plain"
+      ].includes(file.type);
+
+    if (!allowed) {
+      alert("This file type is not supported.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("File must be smaller than 10 MB.");
+      return;
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    attachmentPath =
+      "conversations/" + activeConversationId +
+      "/" + user.id +
+      "/" + Date.now() + "-" + safeName;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("chat-files")
+      .upload(attachmentPath, file);
+
+    if (uploadError) {
+      alert("File upload failed: " + uploadError.message);
+      return;
+    }
+
+    attachmentName = file.name;
+    attachmentType = file.type;
+  }
+
   const { error } = await supabaseClient
     .from("messages")
     .insert({
       conversation_id: activeConversationId,
       sender_id: user.id,
-      body: body
+      body: body,
+      attachment_path: attachmentPath,
+      attachment_name: attachmentName,
+      attachment_type: attachmentType
     });
 
   if (error) {
@@ -1895,6 +2052,7 @@ function closeConversation() {
   }
 
   input.value = "";
+  fileInput.value = "";
 
   await openConversation(activeConversationId);
 }
