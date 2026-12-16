@@ -1490,6 +1490,7 @@ async function loadChats() {
   list.innerHTML = "";
 console.log("Updated loadChats is running");
 console.log(data);
+  
   data.forEach(item => {
     const members = item.conversations.conversation_members || [];
 
