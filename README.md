@@ -6,7 +6,9 @@ SendMe - Chat and Task Marketplace App
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SendMe</title>
-  .message-row {
+
+<style>
+.message-row {
   display: flex;
   margin: 10px 0;
 }
@@ -40,7 +42,8 @@ SendMe - Chat and Task Marketplace App
   margin-top: 5px;
   opacity: 0.7;
 }
-<style>
+</style>
+</head>
 :root {
   --navy:#071426;
   --panel:#10223a;
