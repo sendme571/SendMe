@@ -1485,20 +1485,21 @@ async function loadChats() {
   list.innerHTML = "";
 
   data.forEach(item => {
-    chat.style.cursor = "pointer";
+  const chat = document.createElement("div");
+  chat.className = "card";
+  chat.style.cursor = "pointer";
 
-chat.onclick = () => {
-  openConversation(item.conversation_id);
-};
-    const chat = document.createElement("div");
-    chat.className = "card";
-    chat.innerHTML = `
-      <p>Conversation</p>
-      <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
-    `;
-    list.appendChild(chat);
-  });
-}
+  chat.innerHTML = `
+    <p>Conversation</p>
+    <small>${new Date(item.conversations.created_at).toLocaleString()}</small>
+  `;
+
+  chat.onclick = () => {
+    openConversation(item.conversation_id);
+  };
+
+  list.appendChild(chat);
+});
   async function searchSendMeUsers() {
   console.log("SendMe user search is running"); 
   const search = document.getElementById("chatSearch").value.trim();
