@@ -1395,6 +1395,7 @@ if (!notification.is_read) {
 
 list.appendChild(card);
 
+    
   });
 }  
   async function loadAdminDisputes() {
