@@ -1470,6 +1470,7 @@ async function loadChats() {
   });
 }
   async function searchSendMeUsers() {
+  console.log("SendMe user search is running"); 
   const search = document.getElementById("chatSearch").value.trim();
   const results = document.getElementById("chatSearchResults");
 
