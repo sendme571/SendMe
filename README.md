@@ -695,7 +695,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <input
     type="file"
     id="chatFileInput"
-    accept="image/*,.pdf,.doc,.docx,.txt"
+    accept="image/*,video/*,.pdf,.doc,.docx,.txt"
   >
 
   <input
@@ -1839,6 +1839,25 @@ async function openConversation(conversationId) {
   img.style.marginTop = "8px";
   bubble.appendChild(img);
 
+if (message.attachment_type?.startsWith("image/")) {
+  const img = document.createElement("img");
+  img.src = fileData.signedUrl;
+  img.alt = message.attachment_name || "Shared image";
+  img.style.maxWidth = "100%";
+  img.style.borderRadius = "10px";
+  img.style.marginTop = "8px";
+  bubble.appendChild(img);
+
+} else if (message.attachment_type?.startsWith("video/")) {
+  const video = document.createElement("video");
+  video.src = fileData.signedUrl;
+  video.controls = true;
+  video.preload = "metadata";
+  video.style.maxWidth = "100%";
+  video.style.borderRadius = "10px";
+  video.style.marginTop = "8px";
+  bubble.appendChild(video);
+
 } else if (message.attachment_type?.startsWith("audio/")) {
   const audio = document.createElement("audio");
   audio.src = fileData.signedUrl;
@@ -1952,19 +1971,19 @@ function closeConversation() {
 
   if (file) {
     const allowed =
-      file.type.startsWith("image/") ||
-      [
-        "application/pdf",
-        "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "text/plain"
-      ].includes(file.type);
+  file.type.startsWith("image/") ||
+  file.type.startsWith("video/") ||
+  [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "text/plain"
+  ].includes(file.type);
 
-    if (!allowed) {
-      alert("This file type is not supported.");
-      return;
-    }
-
+if (!allowed) {
+  alert("This file type is not supported.");
+  return;
+}
     if (file.size > 10 * 1024 * 1024) {
       alert("File must be smaller than 10 MB.");
       return;
