@@ -606,13 +606,28 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <p>This feature is being prepared for SendMe.</p>
   </div>
 </section>
+<section id="chatScreen" class="screen">
+  <button class="back" onclick="showScreen('homeScreen')">
+    ← Back
+  </button>
 
+  <h2>Messages</h2>
+  <p>Your conversations in one place.</p>
+
+  <div class="card">
+    <div id="chatList">
+      <p class="small">Your conversations will appear here.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <nav>
   <button class="active" onclick="showScreen('homeScreen',this)"><span>⌂</span>Home</button>
   <button onclick="showScreen('tasksScreen',this)"><span>▤</span>Tasks</button>
-  <button onclick="showPlaceholder('Chat',this)"><span>◌</span>Chat</button>
+ <button onclick="showScreen('chatScreen',this); loadChats();">
+  <span>◌</span>Chat
+</button>
   <button onclick="showScreen('walletScreen',this)"><span>◈</span>Wallet</button>
   <button onclick="showScreen('profileScreen',this); loadUserProfile();">
   <span>◎</span>Profile
@@ -1396,7 +1411,14 @@ if (!notification.is_read) {
 list.appendChild(card);
     
   });
-}  
+} 
+  async function loadChats() {
+  const list = document.getElementById("chatList");
+
+  list.innerHTML = `
+    <p class="small">No conversations yet.</p>
+  `;
+}
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
   const list = document.getElementById("adminDisputeList");
