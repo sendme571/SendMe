@@ -282,7 +282,26 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </button>
 
   <h2>My Profile</h2>
+<div class="card">
+  <h3>Profile Picture</h3>
 
+  <img id="avatarPreview"
+       src=""
+       alt="Profile picture"
+       style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:none;">
+
+  <input type="file"
+         id="avatarFile"
+         accept="image/*">
+
+  <button type="button"
+          class="primary full"
+          onclick="uploadAvatar()">
+    Upload Picture
+  </button>
+
+  <p id="avatarMessage" class="small"></p>
+</div>
   <div class="card">
     <div id="profileMessage" class="notice">
       Your SendMe profile
@@ -1322,7 +1341,7 @@ async function acceptSelectedTask() {
 
   const { data, error } = await supabaseClient
     .from("user_profiles")
-    .select("full_name, country, city, bio")
+    .select("full_name, country, city, bio, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -1336,9 +1355,79 @@ async function acceptSelectedTask() {
     document.getElementById("profileCountry").value = data.country || "";
     document.getElementById("profileCity").value = data.city || "";
     document.getElementById("profileBio").value = data.bio || "";
+    const preview = document.getElementById("avatarPreview");
+
+if (data.avatar_url) {
+  preview.src = data.avatar_url;
+  preview.style.display = "block";
+}
   }
 
   message.textContent = "Your profile is ready.";
+}
+  async function uploadAvatar() {
+  const file = document.getElementById("avatarFile").files[0];
+  const message = document.getElementById("avatarMessage");
+
+  if (!file) {
+    message.textContent = "Please select a picture first.";
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please select an image file.";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Image must be smaller than 5 MB.";
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please log in first.";
+    return;
+  }
+
+  message.textContent = "Uploading picture...";
+
+  const filePath = user.id + "/" + Date.now() + "-" + file.name;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from("avatars")
+    .upload(filePath, file, {
+      upsert: false
+    });
+
+  if (uploadError) {
+    message.textContent = "Upload failed: " + uploadError.message;
+    return;
+  }
+
+  const { data: publicData } = supabaseClient.storage
+    .from("avatars")
+    .getPublicUrl(filePath);
+
+  const avatarUrl = publicData.publicUrl;
+
+  const { error: updateError } = await supabaseClient
+    .from("user_profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", user.id);
+
+  if (updateError) {
+    message.textContent = "Picture uploaded, but profile update failed: " + updateError.message;
+    return;
+  }
+
+  const preview = document.getElementById("avatarPreview");
+  preview.src = avatarUrl;
+  preview.style.display = "block";
+
+  message.textContent = "Profile picture uploaded successfully!";
 }
   async function saveUserProfile(event) {
   event.preventDefault();
