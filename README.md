@@ -1615,16 +1615,34 @@ async function loadChats() {
 
   list.innerHTML = "";
 
-  data.forEach(item => {
-    const members = item.conversations.conversation_members || [];
+  for (const item of data) {
+    const conversation = item.conversations;
+
+    if (!conversation) continue;
+
+    const members = conversation.conversation_members || [];
 
     const otherMember = members.find(
       member => member.user_id !== user.id
     );
 
-    const otherProfile = otherMember?.user_profiles;
+    if (!otherMember) continue;
+
+    const otherProfile = otherMember.user_profiles;
     const otherName = otherProfile?.full_name || "SendMe User";
     const avatarUrl = otherProfile?.avatar_url;
+
+    const { data: latestMessages, error: messageError } =
+      await supabaseClient
+        .from("messages")
+        .select("body, created_at")
+        .eq("conversation_id", item.conversation_id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+    if (messageError) {
+      console.error("Could not load latest message:", messageError.message);
+    }
 
     const chat = document.createElement("div");
     chat.className = "card";
@@ -1648,11 +1666,18 @@ async function loadChats() {
     const name = document.createElement("p");
     name.textContent = otherName;
 
+    const preview = document.createElement("small");
+    preview.textContent = latestMessages?.length
+      ? latestMessages[0].body
+      : "No messages yet";
+
     const date = document.createElement("small");
-    date.textContent =
-      new Date(item.conversations.created_at).toLocaleString();
+    date.textContent = latestMessages?.length
+      ? new Date(latestMessages[0].created_at).toLocaleString()
+      : new Date(conversation.created_at).toLocaleString();
 
     details.appendChild(name);
+    details.appendChild(preview);
     details.appendChild(date);
 
     const row = document.createElement("div");
@@ -1669,7 +1694,7 @@ async function loadChats() {
     };
 
     list.appendChild(chat);
-  });
+  }
 }
   async function searchSendMeUsers() {
   console.log("SendMe user search is running"); 
