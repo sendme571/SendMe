@@ -42,8 +42,7 @@ SendMe - Chat and Task Marketplace App
   margin-top: 5px;
   opacity: 0.7;
 }
-</style>
-</head>
+
 :root {
   --navy:#071426;
   --panel:#10223a;
@@ -1829,12 +1828,13 @@ function closeConversation() {
   document.getElementById("chatSearchResults").style.display = "block";
   document.getElementById("chatList").style.display = "block";
 
-  activeConversationId = null;
-}
-  if (window.messageChannel) {
+   if (window.messageChannel) {
   supabaseClient.removeChannel(window.messageChannel);
   window.messageChannel = null;
 }
+  activeConversationId = null;
+}
+ 
   async function sendMessage(event) {
   event.preventDefault();
 
