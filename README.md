@@ -615,6 +615,13 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <p>Your conversations in one place.</p>
 
   <div class="card">
+    <input
+  type="text"
+  id="chatSearch"
+  placeholder="Search SendMe users..."
+>
+
+<div id="chatSearchResults"></div>
     <div id="chatList">
       <p class="small">Your conversations will appear here.</p>
     </div>
@@ -901,6 +908,10 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   document.getElementById("profileForm").addEventListener(
   "submit",
   saveUserProfile
+);
+  document.getElementById("chatSearch").addEventListener(
+  "input",
+  searchSendMeUsers
 );
 async function loadWalletAccounts() {
   const status = document.getElementById("walletDatabaseStatus");
@@ -1457,6 +1468,59 @@ async function loadChats() {
     `;
     list.appendChild(chat);
   });
+}
+  async function searchSendMeUsers() {
+  const search = document.getElementById("chatSearch").value.trim();
+  const results = document.getElementById("chatSearchResults");
+
+  if (search.length < 2) {
+    results.innerHTML = "";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("user_profiles")
+    .select("id, full_name")
+    .ilike("full_name", `%${search}%`)
+    .limit(10);
+
+  if (error) {
+    results.textContent = "Could not search users.";
+    return;
+  }
+
+  results.innerHTML = "";
+
+  data.forEach(person => {
+    if (person.id === currentUserId) return;
+
+    const button = document.createElement("button");
+    button.className = "secondary full";
+    button.textContent = person.full_name || "SendMe User";
+
+    button.onclick = () => startChatWithUser(person.id);
+
+    results.appendChild(button);
+  });
+}
+  async function startChatWithUser(otherUserId) {
+  const results = document.getElementById("chatSearchResults");
+
+  results.textContent = "Starting conversation...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "start_conversation",
+    { p_other_user_id: otherUserId }
+  );
+
+  if (error) {
+    results.textContent = "Could not start conversation: " + error.message;
+    return;
+  }
+
+  results.textContent = "Conversation started successfully!";
+
+  await loadChats();
 }
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
