@@ -2011,7 +2011,9 @@ async function openConversation(conversationId) {
 
       await displayMessages(newMessages);
     })
-    .subscribe();
+    .subscribe((status) => {
+  console.log("Chat channel status:", status);
+});
 
   // Detect when the current user types
   const messageInput = document.getElementById("messageInput");
