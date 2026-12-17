@@ -703,7 +703,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     id="messageInput"
     placeholder="Type a message..."
   >
-
+<div id="typingIndicator" class="small" style="display:none;">
+  Someone is typing...
+</div>
   <button type="button" id="recordVoiceButton" class="secondary">
     🎤 Record Voice
   </button>
@@ -1958,9 +1960,22 @@ async function openConversation(conversationId) {
     await displayMessages(updatedMessages);
   }
 
-  // Listen for new messages and receipt updates
+  // Listen for new messages, read receipts and typing
   window.messageChannel = supabaseClient
     .channel("chat-" + conversationId)
+
+    // Listen for typing indicators
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (payload.user_id === currentUserId) return;
+
+      const indicator = document.getElementById("typingIndicator");
+
+      if (indicator) {
+        indicator.style.display = payload.isTyping ? "block" : "none";
+      }
+    })
+
+    // Listen for message changes
     .on("postgres_changes", {
       event: "*",
       schema: "public",
@@ -1997,6 +2012,48 @@ async function openConversation(conversationId) {
       await displayMessages(newMessages);
     })
     .subscribe();
+
+  // Detect when the current user types
+  const messageInput = document.getElementById("messageInput");
+
+  if (window.typingTimeout) {
+    clearTimeout(window.typingTimeout);
+  }
+
+  messageInput.oninput = () => {
+    window.messageChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: {
+        user_id: currentUserId,
+        isTyping: true
+      }
+    });
+
+    clearTimeout(window.typingTimeout);
+
+    window.typingTimeout = setTimeout(() => {
+      window.messageChannel?.send({
+        type: "broadcast",
+        event: "typing",
+        payload: {
+          user_id: currentUserId,
+          isTyping: false
+        }
+      });
+    }, 1500);
+  };
+
+  messageInput.onblur = () => {
+    window.messageChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: {
+        user_id: currentUserId,
+        isTyping: false
+      }
+    });
+  };
 }
 
 function closeConversation() {
