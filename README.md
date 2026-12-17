@@ -1957,7 +1957,14 @@ async function openConversation(conversationId) {
       table: "messages",
       filter: "conversation_id=eq." + conversationId
     }, async () => {
+const { error: readError } = await supabaseClient.rpc(
+  "mark_conversation_read",
+  { p_conversation_id: conversationId }
+);
 
+if (readError) {
+  console.error("Live read receipt error:", readError.message);
+}
       const { data: newMessages, error: refreshError } =
         await supabaseClient
           .from("messages")
