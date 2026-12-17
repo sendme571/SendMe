@@ -1948,7 +1948,7 @@ async function openConversation(conversationId) {
 
   await displayMessages(data);
 
-  // Listen for new messages
+ // Listen for new messages and receipt updates
   window.messageChannel = supabaseClient
     .channel("chat-" + conversationId)
     .on("postgres_changes", {
@@ -1956,15 +1956,24 @@ async function openConversation(conversationId) {
       schema: "public",
       table: "messages",
       filter: "conversation_id=eq." + conversationId
-    }, async () => {
-const { error: readError } = await supabaseClient.rpc(
-  "mark_conversation_read",
-  { p_conversation_id: conversationId }
-);
+    }, async (payload) => {
 
-if (readError) {
-  console.error("Live read receipt error:", readError.message);
-}
+      // Mark incoming messages as read when this conversation is open
+      if (
+        payload.eventType === "INSERT" &&
+        payload.new.sender_id !== currentUserId
+      ) {
+        const { error: readError } = await supabaseClient.rpc(
+          "mark_conversation_read",
+          { p_conversation_id: conversationId }
+        );
+
+        if (readError) {
+          console.error("Live read receipt error:", readError.message);
+        }
+      }
+
+      // Refresh messages so receipt changes appear
       const { data: newMessages, error: refreshError } =
         await supabaseClient
           .from("messages")
