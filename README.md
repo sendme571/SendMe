@@ -991,6 +991,35 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   }
 
   currentUserId = user.id;
+if (window.deliveryChannel) {
+  await supabaseClient.removeChannel(window.deliveryChannel);
+}
+
+window.deliveryChannel = supabaseClient
+  .channel("sendme-delivery-" + currentUserId)
+  .on("postgres_changes", {
+    event: "INSERT",
+    schema: "public",
+    table: "messages"
+  }, async (payload) => {
+    const incomingMessage = payload.new;
+
+    if (incomingMessage.sender_id === currentUserId) {
+      return;
+    }
+
+    const { error } = await supabaseClient.rpc(
+      "mark_conversation_delivered",
+      {
+        p_conversation_id: incomingMessage.conversation_id
+      }
+    );
+
+    if (error) {
+      console.error("Delivery receipt error:", error.message);
+    }
+  })
+  .subscribe();
   showScreen("homeScreen");
 }
   } catch (error) {
@@ -1923,7 +1952,7 @@ async function openConversation(conversationId) {
   window.messageChannel = supabaseClient
     .channel("chat-" + conversationId)
     .on("postgres_changes", {
-      event: "INSERT",
+      event: "*",
       schema: "public",
       table: "messages",
       filter: "conversation_id=eq." + conversationId
