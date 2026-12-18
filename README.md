@@ -2115,6 +2115,64 @@ console.log("Message loading error:", error);
         showDeleteMenu();
       });
     }
+    // Message reactions
+const reactionBar = document.createElement("div");
+reactionBar.className = "message-reactions";
+reactionBar.style.display = "flex";
+reactionBar.style.gap = "8px";
+reactionBar.style.marginTop = "6px";
+
+const emojis = ["❤️", "😂", "👍", "😮", "😢"];
+
+emojis.forEach(emoji => {
+  const reactionButton = document.createElement("button");
+  reactionButton.type = "button";
+  reactionButton.textContent = emoji;
+  reactionButton.style.padding = "5px 8px";
+  reactionButton.style.borderRadius = "20px";
+
+  reactionButton.onclick = async () => {
+    const { data: existing } = await supabaseClient
+      .from("message_reactions")
+      .select("id, emoji")
+      .eq("message_id", message.id)
+      .eq("user_id", currentUserId)
+      .maybeSingle();
+
+    if (existing?.emoji === emoji) {
+      const { error } = await supabaseClient
+        .from("message_reactions")
+        .delete()
+        .eq("id", existing.id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+    } else {
+      const { error } = await supabaseClient
+        .from("message_reactions")
+        .upsert({
+          message_id: message.id,
+          user_id: currentUserId,
+          emoji
+        }, {
+          onConflict: "message_id,user_id"
+        });
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+    }
+
+    await reloadConversationMessages();
+  };
+
+  reactionBar.appendChild(reactionButton);
+});
+
+bubble.appendChild(reactionBar);
     row.appendChild(bubble);
     list.appendChild(row);
   }
