@@ -20,7 +20,6 @@ SendMe - Chat and Task Marketplace App
 .message-row.theirs {
   justify-content: flex-start;
 }
-
 .message-bubble {
   max-width: 75%;
   padding: 10px 14px;
@@ -31,18 +30,15 @@ SendMe - Chat and Task Marketplace App
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-}
-  
+} 
 .message-delete-menu button {
   font-size: 13px;
   padding: 8px 12px;
-}
-  
+} 
 .message-row.mine .message-bubble {
   background: #b8f34a;
   color: #071426;
 }
-
 .message-time {
   display: block;
   font-size: 11px;
