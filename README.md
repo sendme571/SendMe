@@ -2132,6 +2132,90 @@ await updateUnreadChatBadge();
 // Display messages when conversation first opens
 await displayMessages(data);
 
+// Mark incoming messages as read
+await supabaseClient.rpc(
+  "mark_conversation_read",
+  { p_conversation_id: conversationId }
+);
+
+await updateUnreadChatBadge();
+
+// Real-time chat updates
+window.messageChannel = supabaseClient
+  .channel("chat-" + conversationId)
+  .on("presence", { event: "sync" }, () => {
+    const state = window.messageChannel.presenceState();
+
+    const online = Object.keys(state).some(key =>
+      state[key].some(member => member.user_id !== currentUserId)
+    );
+
+    if (status) status.textContent = online ? "Online" : "Offline";
+  })
+  .on("broadcast", { event: "typing" }, (payload) => {
+    if (indicator) {
+      indicator.style.display =
+        payload.payload.user_id !== currentUserId &&
+        !payload.payload.stopped ? "block" : "none";
+    }
+  })
+  .on("postgres_changes", {
+    event: "*",
+    schema: "public",
+    table: "messages",
+    filter: "conversation_id=eq." + conversationId
+  }, async (payload) => {
+
+    if (
+      payload.eventType === "INSERT" &&
+      payload.new.sender_id !== currentUserId
+    ) {
+      await supabaseClient.rpc(
+        "mark_conversation_read",
+        { p_conversation_id: conversationId }
+      );
+    }
+
+    const { data: updatedMessages } = await supabaseClient
+      .from("messages")
+      .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+
+    if (updatedMessages) {
+      await displayMessages(updatedMessages);
+    }
+
+    await updateUnreadChatBadge();
+  })
+  .subscribe(async (statusValue) => {
+    if (statusValue === "SUBSCRIBED") {
+      await window.messageChannel.track({
+        user_id: currentUserId,
+        online_at: new Date().toISOString()
+      });
+    }
+  });
+
+  // Typing notifications
+ const messageInput = document.getElementById("messageInput");
+
+  messageInput.oninput = () => {
+    window.messageChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { user_id: currentUserId }
+    });
+  };
+
+  messageInput.onblur = () => {
+    window.messageChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { user_id: currentUserId, stopped: true }
+    });
+  };
+
 } // End of openConversation
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
