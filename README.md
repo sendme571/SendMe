@@ -2153,6 +2153,7 @@ window.messageChannel = supabaseClient
     if (status) status.textContent = online ? "Online" : "Offline";
   })
   .on("broadcast", { event: "typing" }, (payload) => {
+    console.log("Typing signal received:", payload);
     if (indicator) {
       indicator.style.display =
         payload.payload.user_id !== currentUserId &&
@@ -2206,6 +2207,7 @@ window.messageChannel = supabaseClient
       event: "typing",
       payload: { user_id: currentUserId }
     });
+    console.log("Typing signal sent");
   };
 
   messageInput.onblur = () => {
