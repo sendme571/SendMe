@@ -1879,6 +1879,8 @@ async function openConversation(conversationId) {
 }
 
 console.log("Messages loaded:", data);
+console.log("Conversation ID:", conversationId);
+console.log("Message loading error:", error);
 
   async function displayMessages(messages) {
   list.innerHTML = "";
