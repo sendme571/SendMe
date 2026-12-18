@@ -1911,6 +1911,7 @@ console.log("Message loading error:", error);
   const hiddenIds = new Set(
     (hiddenMessages || []).map(item => item.message_id)
   );
+    alert("Hidden messages: " + hiddenIds.size);
 
   for (const message of messages) {
     if (hiddenIds.has(message.id)) continue;
