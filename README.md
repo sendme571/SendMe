@@ -2126,6 +2126,9 @@ async function reloadConversationMessages() {
   await displayMessages(data);
   await updateUnreadChatBadge();
 }
+
+}
+
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
   document.getElementById("chatSearch").style.display = "block";
