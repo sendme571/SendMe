@@ -2126,7 +2126,7 @@ async function reloadConversationMessages() {
     return;
   }
 await displayMessages(data);
-  await updateUnreadChatBadge();
+await updateUnreadChatBadge();
 }
 
 // Display messages when conversation first opens
