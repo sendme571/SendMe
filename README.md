@@ -1044,9 +1044,14 @@ window.deliveryChannel = supabaseClient
     await openConversation(activeConversationId);
   }
 })
-  .subscribe((status) => {
-    console.log("Delivery channel status:", status);
-  });
+ .subscribe((status) => {
+  console.log("Delivery channel status:", status);
+
+  const message = document.createElement("p");
+  message.textContent = "Delivery connection: " + status;
+  message.style.color = "lime";
+  document.body.appendChild(message);
+});
   showScreen("homeScreen");
 }
   } catch (error) {
