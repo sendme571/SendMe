@@ -28,8 +28,16 @@ SendMe - Chat and Task Marketplace App
   background: #172d49;
   color: white;
   overflow-wrap: anywhere;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
-
+  
+.message-delete-menu button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+  
 .message-row.mine .message-bubble {
   background: #b8f34a;
   color: #071426;
@@ -2003,50 +2011,33 @@ async function openConversation(conversationId) {
       bubble.appendChild(receipt);
     }
 
-    // Delete options
-    const deleteOptions = document.createElement("div");
-    deleteOptions.style.marginTop = "8px";
-    deleteOptions.style.display = "flex";
-    deleteOptions.style.gap = "6px";
-    deleteOptions.style.flexWrap = "wrap";
-
+    // Long-press delete menu
     if (!message.deleted_at) {
-      // Delete for me
-      const deleteForMe = document.createElement("button");
-      deleteForMe.type = "button";
-      deleteForMe.textContent = "Delete for me";
-      deleteForMe.className = "secondary";
+      let pressTimer = null;
+      let longPressTriggered = false;
 
-      deleteForMe.onclick = async () => {
-        if (!confirm("Delete this message for yourself?")) return;
+      function showDeleteMenu() {
+        document.querySelectorAll(".message-delete-menu").forEach(menu => {
+          menu.remove();
+        });
 
-        const { error } = await supabaseClient.rpc(
-          "delete_message_for_me",
-          { p_message_id: message.id }
-        );
+        const deleteMenu = document.createElement("div");
+        deleteMenu.className = "message-delete-menu";
+        deleteMenu.style.display = "flex";
+        deleteMenu.style.flexWrap = "wrap";
+        deleteMenu.style.gap = "8px";
+        deleteMenu.style.marginTop = "10px";
 
-        if (error) {
-          alert("Could not delete message: " + error.message);
-          return;
-        }
+        const deleteForMe = document.createElement("button");
+        deleteForMe.type = "button";
+        deleteForMe.textContent = "Delete for me";
+        deleteForMe.className = "secondary";
 
-        await reloadConversationMessages();
-      };
-
-      deleteOptions.appendChild(deleteForMe);
-
-      // Delete for everyone - only for your own messages
-      if (isMine) {
-        const deleteForEveryone = document.createElement("button");
-        deleteForEveryone.type = "button";
-        deleteForEveryone.textContent = "Delete for everyone";
-        deleteForEveryone.className = "secondary";
-
-        deleteForEveryone.onclick = async () => {
-          if (!confirm("Delete this message for everyone?")) return;
+        deleteForMe.onclick = async () => {
+          if (!confirm("Delete this message for yourself?")) return;
 
           const { error } = await supabaseClient.rpc(
-            "delete_message_for_everyone",
+            "delete_message_for_me",
             { p_message_id: message.id }
           );
 
@@ -2058,12 +2049,66 @@ async function openConversation(conversationId) {
           await reloadConversationMessages();
         };
 
-        deleteOptions.appendChild(deleteForEveryone);
+        deleteMenu.appendChild(deleteForMe);
+
+        if (isMine) {
+          const deleteForEveryone = document.createElement("button");
+          deleteForEveryone.type = "button";
+          deleteForEveryone.textContent = "Delete for everyone";
+          deleteForEveryone.className = "secondary";
+
+          deleteForEveryone.onclick = async () => {
+            if (!confirm("Delete this message for everyone?")) return;
+
+            const { error } = await supabaseClient.rpc(
+              "delete_message_for_everyone",
+              { p_message_id: message.id }
+            );
+
+            if (error) {
+              alert("Could not delete message: " + error.message);
+              return;
+            }
+
+            await reloadConversationMessages();
+          };
+
+          deleteMenu.appendChild(deleteForEveryone);
+        }
+
+        bubble.appendChild(deleteMenu);
       }
+
+      bubble.addEventListener("pointerdown", () => {
+        longPressTriggered = false;
+
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          showDeleteMenu();
+        }, 600);
+      });
+
+      bubble.addEventListener("pointerup", () => {
+        clearTimeout(pressTimer);
+      });
+
+      bubble.addEventListener("pointerleave", () => {
+        clearTimeout(pressTimer);
+      });
+
+      bubble.addEventListener("pointercancel", () => {
+        clearTimeout(pressTimer);
+      });
+
+      bubble.addEventListener("pointermove", () => {
+        clearTimeout(pressTimer);
+      });
+
+      bubble.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        showDeleteMenu();
+      });
     }
-
-    bubble.appendChild(deleteOptions);
-
     row.appendChild(bubble);
     list.appendChild(row);
   }
