@@ -686,7 +686,9 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </button>
 
   <h3>Conversation</h3>
-
+<div id="userOnlineStatus" class="small">
+  Offline
+</div>
   <div id="messageList" class="card">
     <p class="small">Your messages will appear here.</p>
   </div>
@@ -1962,8 +1964,27 @@ async function openConversation(conversationId) {
 
   // Listen for new messages, read receipts and typing
   window.messageChannel = supabaseClient
-    .channel("chat-" + conversationId)
+   .channel("chat-" + conversationId, {
+  config: {
+    presence: {
+      key: currentUserId
+    }
+  }
+})
+   // Listen for online presence
+.on("presence", { event: "sync" }, () => {
+  const presenceState = window.messageChannel.presenceState();
 
+  const otherUserOnline = Object.keys(presenceState).some(
+    userId => userId !== currentUserId
+  );
+
+  const status = document.getElementById("userOnlineStatus");
+
+  if (status) {
+    status.textContent = otherUserOnline ? "Online" : "Offline";
+  }
+}) 
     // Listen for typing indicators
     .on("broadcast", { event: "typing" }, ({ payload }) => {
       if (payload.user_id === currentUserId) return;
@@ -2011,8 +2032,19 @@ async function openConversation(conversationId) {
 
       await displayMessages(newMessages);
     })
-    .subscribe((status) => {
+  .subscribe(async (status) => {
   console.log("Chat channel status:", status);
+
+  if (status === "SUBSCRIBED") {
+    const { error } = await window.messageChannel.track({
+      user_id: currentUserId,
+      online_at: new Date().toISOString()
+    });
+
+    if (error) {
+      console.error("Presence tracking error:", error.message);
+    }
+  }
 });
 
   // Detect when the current user types
