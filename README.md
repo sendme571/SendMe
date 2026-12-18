@@ -1001,11 +1001,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
 
   currentUserId = user.id;
   await updateUnreadChatBadge();
-if (window.deliveryChannel) {
-  await supabaseClient.removeChannel(window.deliveryChannel);
-}
-
-// Listen for incoming messages and update delivery and unread counts
+// Remove previous delivery listener
 if (window.deliveryChannel) {
   await supabaseClient.removeChannel(window.deliveryChannel);
 }
@@ -1013,17 +1009,19 @@ if (window.deliveryChannel) {
 window.deliveryChannel = supabaseClient
   .channel("sendme-delivery-" + currentUserId)
   .on("postgres_changes", {
-    event: "INSERT",
+    event: "*",
     schema: "public",
     table: "messages"
-  }, async (payload) => {
-    const incomingMessage = payload.new;
+}, async (payload) => {
+  const incomingMessage = payload.new;
 
-    if (incomingMessage.sender_id === currentUserId) {
-      return;
-    }
+  if (!incomingMessage?.conversation_id) return;
 
-    // Mark message as delivered
+  // Mark only newly received messages as delivered
+  if (
+    payload.eventType === "INSERT" &&
+    incomingMessage.sender_id !== currentUserId
+  ) {
     const { error } = await supabaseClient.rpc(
       "mark_conversation_delivered",
       {
@@ -1034,10 +1032,18 @@ window.deliveryChannel = supabaseClient
     if (error) {
       console.error("Delivery receipt error:", error.message);
     }
+  }
 
-    // Refresh unread message badge
-    await updateUnreadChatBadge();
-  })
+  // Refresh unread badge
+  await updateUnreadChatBadge();
+
+  // Refresh receipts in the open conversation
+  if (
+    activeConversationId === incomingMessage.conversation_id
+  ) {
+    await openConversation(activeConversationId);
+  }
+})
   .subscribe((status) => {
     console.log("Delivery channel status:", status);
   });
