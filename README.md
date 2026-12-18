@@ -1884,7 +1884,6 @@ console.log("Message loading error:", error);
   async function displayMessages(messages) {
   list.innerHTML = "";
     
- 
   if (!messages || messages.length === 0) {
     list.textContent = "No messages yet. Start the conversation!";
     return;
