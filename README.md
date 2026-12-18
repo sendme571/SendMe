@@ -1842,6 +1842,12 @@ async function openConversation(conversationId) {
   const list = document.getElementById("messageList");
   list.textContent = "Loading messages...";
 
+  const status = document.getElementById("userOnlineStatus");
+  if (status) status.textContent = "Offline";
+
+  const indicator = document.getElementById("typingIndicator");
+  if (indicator) indicator.style.display = "none";
+
   // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
@@ -1981,45 +1987,48 @@ async function openConversation(conversationId) {
 
   if (!updateError) {
     await displayMessages(updatedMessages);
-   await updateUnreadChatBadge(); 
   }
 
-  // Listen for new messages, read receipts and typing
+  await updateUnreadChatBadge();
+
+  // Listen for messages, typing and online presence
   window.messageChannel = supabaseClient
-   .channel("chat-" + conversationId, {
-  config: {
-    presence: {
-      key: currentUserId
-    }
-  }
-})
-   // Listen for online presence
-.on("presence", { event: "sync" }, () => {
-  const presenceState = window.messageChannel.presenceState();
-
-  const otherUserOnline = Object.entries(presenceState).some(
-    ([userId, sessions]) =>
-      userId !== currentUserId && sessions.length > 0
-  );
-
-  const status = document.getElementById("userOnlineStatus");
-
-  if (status) {
-    status.textContent = otherUserOnline ? "Online" : "Offline";
-  }
-})
-    // Listen for typing indicators
-    .on("broadcast", { event: "typing" }, ({ payload }) => {
-      if (payload.user_id === currentUserId) return;
-
-      const indicator = document.getElementById("typingIndicator");
-
-      if (indicator) {
-        indicator.style.display = payload.isTyping ? "block" : "none";
+    .channel("chat-" + conversationId, {
+      config: {
+        presence: {
+          key: currentUserId
+        }
       }
     })
 
-    // Listen for message changes
+    // Online presence
+    .on("presence", { event: "sync" }, () => {
+      const presenceState = window.messageChannel.presenceState();
+
+      const otherUserOnline = Object.entries(presenceState).some(
+        ([userId, sessions]) =>
+          userId !== currentUserId && sessions.length > 0
+      );
+
+      const status = document.getElementById("userOnlineStatus");
+
+      if (status) {
+        status.textContent = otherUserOnline ? "Online" : "Offline";
+      }
+    })
+
+    // Typing indicators
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (payload.user_id === currentUserId) return;
+
+      const typingStatus = document.getElementById("typingIndicator");
+
+      if (typingStatus) {
+        typingStatus.style.display = payload.isTyping ? "block" : "none";
+      }
+    })
+
+    // Message changes
     .on("postgres_changes", {
       event: "*",
       schema: "public",
@@ -2054,21 +2063,23 @@ async function openConversation(conversationId) {
       }
 
       await displayMessages(newMessages);
+      await updateUnreadChatBadge();
     })
-  .subscribe(async (status) => {
-  console.log("Chat channel status:", status);
 
-  if (status === "SUBSCRIBED") {
-    const { error } = await window.messageChannel.track({
-      user_id: currentUserId,
-      online_at: new Date().toISOString()
+    .subscribe(async (status) => {
+      console.log("Chat channel status:", status);
+
+      if (status === "SUBSCRIBED") {
+        const { error } = await window.messageChannel.track({
+          user_id: currentUserId,
+          online_at: new Date().toISOString()
+        });
+
+        if (error) {
+          console.error("Presence tracking error:", error.message);
+        }
+      }
     });
-
-    if (error) {
-      console.error("Presence tracking error:", error.message);
-    }
-  }
-});
 
   // Detect when the current user types
   const messageInput = document.getElementById("messageInput");
@@ -2102,7 +2113,7 @@ async function openConversation(conversationId) {
   };
 
   messageInput.onblur = () => {
-    window.messageChannel.send({
+    window.messageChannel?.send({
       type: "broadcast",
       event: "typing",
       payload: {
@@ -2112,7 +2123,6 @@ async function openConversation(conversationId) {
     });
   };
 }
-
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
   document.getElementById("chatSearch").style.display = "block";
