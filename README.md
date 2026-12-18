@@ -1642,7 +1642,7 @@ list.appendChild(card);
  async function updateUnreadChatBadge() {
   const badge = document.getElementById("unreadChatBadge");
 
-  if (!badge || !currentUserId) return;
+  if (!badge || !currentUserId || !supabaseClient) return;
 
   const { count, error } = await supabaseClient
     .from("messages")
@@ -1655,9 +1655,11 @@ list.appendChild(card);
     return;
   }
 
-  badge.textContent = count || 0;
-  badge.style.display = count > 0 ? "inline-block" : "none";
-} 
+  const unreadCount = count || 0;
+
+  badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+  badge.style.display = unreadCount > 0 ? "inline-block" : "none";
+}
 async function loadChats() {
   const list = document.getElementById("chatList");
   list.innerHTML = `<p class="small">Loading conversations...</p>`;
@@ -1987,7 +1989,7 @@ async function openConversation(conversationId) {
   if (readError) {
     console.error("Could not mark messages as read:", readError.message);
   }
-
+await updateUnreadChatBadge();
   // Refresh messages after updating read receipts
   const { data: updatedMessages, error: updateError } =
     await supabaseClient
