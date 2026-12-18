@@ -1975,8 +1975,9 @@ async function openConversation(conversationId) {
 .on("presence", { event: "sync" }, () => {
   const presenceState = window.messageChannel.presenceState();
 
-  const otherUserOnline = Object.keys(presenceState).some(
-    userId => userId !== currentUserId
+  const otherUserOnline = Object.entries(presenceState).some(
+    ([userId, sessions]) =>
+      userId !== currentUserId && sessions.length > 0
   );
 
   const status = document.getElementById("userOnlineStatus");
@@ -1984,7 +1985,7 @@ async function openConversation(conversationId) {
   if (status) {
     status.textContent = otherUserOnline ? "Online" : "Offline";
   }
-}) 
+})
     // Listen for typing indicators
     .on("broadcast", { event: "typing" }, ({ payload }) => {
       if (payload.user_id === currentUserId) return;
