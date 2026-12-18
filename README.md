@@ -2129,8 +2129,10 @@ await displayMessages(data);
   await updateUnreadChatBadge();
 }
 
-} // End of openConversation
+// Display messages when conversation first opens
+await displayMessages(data);
 
+} // End of openConversation
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
   document.getElementById("chatSearch").style.display = "block";
