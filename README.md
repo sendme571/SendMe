@@ -1001,6 +1001,11 @@ if (window.deliveryChannel) {
   await supabaseClient.removeChannel(window.deliveryChannel);
 }
 
+// Listen for incoming messages and update delivery and unread counts
+if (window.deliveryChannel) {
+  await supabaseClient.removeChannel(window.deliveryChannel);
+}
+
 window.deliveryChannel = supabaseClient
   .channel("sendme-delivery-" + currentUserId)
   .on("postgres_changes", {
@@ -1014,6 +1019,7 @@ window.deliveryChannel = supabaseClient
       return;
     }
 
+    // Mark message as delivered
     const { error } = await supabaseClient.rpc(
       "mark_conversation_delivered",
       {
@@ -1024,8 +1030,13 @@ window.deliveryChannel = supabaseClient
     if (error) {
       console.error("Delivery receipt error:", error.message);
     }
+
+    // Refresh unread message badge
+    await updateUnreadChatBadge();
   })
-  .subscribe();
+  .subscribe((status) => {
+    console.log("Delivery channel status:", status);
+  });
   showScreen("homeScreen");
 }
   } catch (error) {
