@@ -1887,9 +1887,9 @@ async function openConversation(conversationId) {
 console.log("Conversation ID:", conversationId);
 console.log("Message loading error:", error);
 
-  async function displayMessages(messages) {
+async function displayMessages(messages) {
   list.innerHTML = "";
-    
+
   if (!messages || messages.length === 0) {
     list.textContent = "No messages yet. Start the conversation!";
     return;
@@ -1905,15 +1905,15 @@ console.log("Message loading error:", error);
       .eq("user_id", currentUserId)
       .in("message_id", messageIds);
 
- if (hiddenError) {
-  console.error("Hidden messages error:", hiddenError.message);
-  return;
-}
+  if (hiddenError) {
+    console.error("Hidden messages error:", hiddenError.message);
+    return;
+  }
 
   const hiddenIds = new Set(
     (hiddenMessages || []).map(item => item.message_id)
   );
-   
+
   for (const message of messages) {
     if (hiddenIds.has(message.id)) continue;
 
@@ -2020,7 +2020,6 @@ console.log("Message loading error:", error);
     // Long-press delete menu
     if (!message.deleted_at) {
       let pressTimer = null;
-      let longPressTriggered = false;
 
       function showDeleteMenu() {
         document.querySelectorAll(".message-delete-menu").forEach(menu => {
@@ -2086,98 +2085,91 @@ console.log("Message loading error:", error);
       }
 
       bubble.addEventListener("pointerdown", () => {
-        longPressTriggered = false;
-
-        pressTimer = setTimeout(() => {
-          longPressTriggered = true;
-          showDeleteMenu();
-        }, 600);
+        pressTimer = setTimeout(showDeleteMenu, 600);
       });
 
-      bubble.addEventListener("pointerup", () => {
-        clearTimeout(pressTimer);
-      });
+      bubble.addEventListener("pointerup", () => clearTimeout(pressTimer));
+      bubble.addEventListener("pointerleave", () => clearTimeout(pressTimer));
+      bubble.addEventListener("pointercancel", () => clearTimeout(pressTimer));
+      bubble.addEventListener("pointermove", () => clearTimeout(pressTimer));
 
-      bubble.addEventListener("pointerleave", () => {
-        clearTimeout(pressTimer);
-      });
-
-      bubble.addEventListener("pointercancel", () => {
-        clearTimeout(pressTimer);
-      });
-
-      bubble.addEventListener("pointermove", () => {
-        clearTimeout(pressTimer);
-      });
-
-      bubble.addEventListener("contextmenu", (event) => {
+      bubble.addEventListener("contextmenu", event => {
         event.preventDefault();
         showDeleteMenu();
       });
     }
+
     // Message reactions
-const reactionBar = document.createElement("div");
-reactionBar.className = "message-reactions";
-reactionBar.style.display = "flex";
-reactionBar.style.gap = "8px";
-reactionBar.style.marginTop = "6px";
+    if (!message.deleted_at) {
+      const reactionBar = document.createElement("div");
+      reactionBar.className = "message-reactions";
+      reactionBar.style.display = "flex";
+      reactionBar.style.gap = "8px";
+      reactionBar.style.marginTop = "6px";
 
-const emojis = ["❤️", "😂", "👍", "😮", "😢"];
+      const emojis = ["❤️", "😂", "👍", "😮", "😢"];
 
-emojis.forEach(emoji => {
-  const reactionButton = document.createElement("button");
-  reactionButton.type = "button";
-  reactionButton.textContent = emoji;
-  reactionButton.style.padding = "5px 8px";
-  reactionButton.style.borderRadius = "20px";
+      emojis.forEach(emoji => {
+        const reactionButton = document.createElement("button");
+        reactionButton.type = "button";
+        reactionButton.textContent = emoji;
+        reactionButton.style.padding = "5px 8px";
+        reactionButton.style.borderRadius = "20px";
 
-  reactionButton.onclick = async () => {
-    const { data: existing } = await supabaseClient
-      .from("message_reactions")
-      .select("id, emoji")
-      .eq("message_id", message.id)
-      .eq("user_id", currentUserId)
-      .maybeSingle();
+        reactionButton.onclick = async () => {
+          const { data: existing, error: fetchError } =
+            await supabaseClient
+              .from("message_reactions")
+              .select("id, emoji")
+              .eq("message_id", message.id)
+              .eq("user_id", currentUserId)
+              .maybeSingle();
 
-    if (existing?.emoji === emoji) {
-      const { error } = await supabaseClient
-        .from("message_reactions")
-        .delete()
-        .eq("id", existing.id);
+          if (fetchError) {
+            alert(fetchError.message);
+            return;
+          }
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
-    } else {
-      const { error } = await supabaseClient
-        .from("message_reactions")
-        .upsert({
-          message_id: message.id,
-          user_id: currentUserId,
-          emoji
-        }, {
-          onConflict: "message_id,user_id"
-        });
+          if (existing?.emoji === emoji) {
+            const { error } = await supabaseClient
+              .from("message_reactions")
+              .delete()
+              .eq("id", existing.id);
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+            if (error) {
+              alert(error.message);
+              return;
+            }
+          } else {
+            const { error } = await supabaseClient
+              .from("message_reactions")
+              .upsert({
+                message_id: message.id,
+                user_id: currentUserId,
+                emoji
+              }, {
+                onConflict: "message_id,user_id"
+              });
+
+            if (error) {
+              alert(error.message);
+              return;
+            }
+          }
+
+          await reloadConversationMessages();
+        };
+
+        reactionBar.appendChild(reactionButton);
+      });
+
+      bubble.appendChild(reactionBar);
     }
 
-    await reloadConversationMessages();
-  };
-
-  reactionBar.appendChild(reactionButton);
-});
-
-bubble.appendChild(reactionBar);
     row.appendChild(bubble);
     list.appendChild(row);
   }
 }
-
 // Reload messages after deletion
 async function reloadConversationMessages() {
   const { data, error } = await supabaseClient
