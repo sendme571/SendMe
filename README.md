@@ -2122,12 +2122,11 @@ async function reloadConversationMessages() {
     console.error("Could not reload messages:", error.message);
     return;
   }
-
-  await displayMessages(data);
+await displayMessages(data);
   await updateUnreadChatBadge();
 }
 
-}
+} // End of openConversation
 
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
