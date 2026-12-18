@@ -1903,10 +1903,10 @@ console.log("Message loading error:", error);
       .eq("user_id", currentUserId)
       .in("message_id", messageIds);
 
-  if (hiddenError) {
-    console.error("Hidden messages error:", hiddenError.message);
-    return;
-  }
+ if (hiddenError) {
+  alert("Hidden messages error: " + hiddenError.message);
+  return;
+}
 
   const hiddenIds = new Set(
     (hiddenMessages || []).map(item => item.message_id)
