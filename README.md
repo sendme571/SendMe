@@ -1873,9 +1873,12 @@ async function openConversation(conversationId) {
     .order("created_at", { ascending: true });
 
   if (error) {
-    list.textContent = "Could not load messages: " + error.message;
-    return;
-  }
+  list.textContent = "Could not load messages: " + error.message;
+  console.error("Message loading error:", error);
+  return;
+}
+
+console.log("Messages loaded:", data);
 
   async function displayMessages(messages) {
   list.innerHTML = "";
