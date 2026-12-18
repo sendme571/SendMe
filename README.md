@@ -1878,16 +1878,13 @@ async function openConversation(conversationId) {
   return;
 }
 
-alert("Conversation ID: " + conversationId + "\nMessages found: " + (data ? data.length : "No data") + "\nError: " + (error ? error.message : "None"));
 console.log("Conversation ID:", conversationId);
 console.log("Message loading error:", error);
 
   async function displayMessages(messages) {
   list.innerHTML = "";
     
-  console.log("Displaying messages:", messages.length);
-  console.log("Current user:", currentUserId); 
-
+ 
   if (!messages || messages.length === 0) {
     list.textContent = "No messages yet. Start the conversation!";
     return;
@@ -1904,15 +1901,14 @@ console.log("Message loading error:", error);
       .in("message_id", messageIds);
 
  if (hiddenError) {
-  alert("Hidden messages error: " + hiddenError.message);
+  console.error("Hidden messages error:", hiddenError.message);
   return;
 }
 
   const hiddenIds = new Set(
     (hiddenMessages || []).map(item => item.message_id)
   );
-    alert("Hidden messages: " + hiddenIds.size);
-
+   
   for (const message of messages) {
     if (hiddenIds.has(message.id)) continue;
 
