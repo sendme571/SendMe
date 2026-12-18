@@ -726,6 +726,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <button onclick="showScreen('tasksScreen',this)"><span>▤</span>Tasks</button>
  <button onclick="showScreen('chatScreen',this); loadChats();">
   <span>◌</span>Chat
+  <span id="unreadChatBadge" style="display:none;">0</span>
 </button>
   <button onclick="showScreen('walletScreen',this)"><span>◈</span>Wallet</button>
   <button onclick="showScreen('profileScreen',this); loadUserProfile();">
@@ -995,6 +996,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   }
 
   currentUserId = user.id;
+  await updateUnreadChatBadge();
 if (window.deliveryChannel) {
   await supabaseClient.removeChannel(window.deliveryChannel);
 }
@@ -1625,6 +1627,25 @@ if (!notification.is_read) {
 list.appendChild(card);
     
   });
+}
+ async function updateUnreadChatBadge() {
+  const badge = document.getElementById("unreadChatBadge");
+
+  if (!badge || !currentUserId) return;
+
+  const { count, error } = await supabaseClient
+    .from("messages")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null)
+    .neq("sender_id", currentUserId);
+
+  if (error) {
+    console.error("Unread message count error:", error.message);
+    return;
+  }
+
+  badge.textContent = count || 0;
+  badge.style.display = count > 0 ? "inline-block" : "none";
 } 
 async function loadChats() {
   const list = document.getElementById("chatList");
@@ -1960,6 +1981,7 @@ async function openConversation(conversationId) {
 
   if (!updateError) {
     await displayMessages(updatedMessages);
+   await updateUnreadChatBadge(); 
   }
 
   // Listen for new messages, read receipts and typing
