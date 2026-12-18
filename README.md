@@ -1882,6 +1882,9 @@ console.log("Messages loaded:", data);
 
   async function displayMessages(messages) {
   list.innerHTML = "";
+    
+  console.log("Displaying messages:", messages.length);
+  console.log("Current user:", currentUserId); 
 
   if (!messages || messages.length === 0) {
     list.textContent = "No messages yet. Start the conversation!";
