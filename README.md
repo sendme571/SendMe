@@ -1864,7 +1864,7 @@ async function openConversation(conversationId) {
   // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
-    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at")
+    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
 
@@ -1874,30 +1874,59 @@ async function openConversation(conversationId) {
   }
 
   async function displayMessages(messages) {
-    list.innerHTML = "";
+  list.innerHTML = "";
 
-    if (!messages || messages.length === 0) {
-      list.textContent = "No messages yet. Start the conversation!";
-      return;
-    }
+  if (!messages || messages.length === 0) {
+    list.textContent = "No messages yet. Start the conversation!";
+    return;
+  }
 
-    for (const message of messages) {
-      const row = document.createElement("div");
-      row.className = "message-row";
+  // Find messages hidden by the current user
+  const messageIds = messages.map(message => message.id);
 
-      const isMine = message.sender_id === currentUserId;
-      row.classList.add(isMine ? "mine" : "theirs");
+  const { data: hiddenMessages, error: hiddenError } =
+    await supabaseClient
+      .from("message_hidden_for")
+      .select("message_id")
+      .eq("user_id", currentUserId)
+      .in("message_id", messageIds);
 
-      const bubble = document.createElement("div");
-      bubble.className = "message-bubble";
+  if (hiddenError) {
+    console.error("Hidden messages error:", hiddenError.message);
+    return;
+  }
 
+  const hiddenIds = new Set(
+    (hiddenMessages || []).map(item => item.message_id)
+  );
+
+  for (const message of messages) {
+    if (hiddenIds.has(message.id)) continue;
+
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    const isMine = message.sender_id === currentUserId;
+    row.classList.add(isMine ? "mine" : "theirs");
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+
+    // Deleted for everyone
+    if (message.deleted_at) {
+      const deletedText = document.createElement("i");
+      deletedText.textContent = "This message was deleted.";
+      bubble.appendChild(deletedText);
+
+    } else {
+      // Message text
       if (message.body) {
         const text = document.createElement("div");
         text.textContent = message.body;
         bubble.appendChild(text);
       }
 
-      // Display attachments
+      // Attachments
       if (message.attachment_path) {
         const { data: fileData, error: fileError } =
           await supabaseClient.storage
@@ -1942,199 +1971,119 @@ async function openConversation(conversationId) {
             bubble.appendChild(link);
           }
         } else {
-          const fileNotice = document.createElement("small");
-          fileNotice.textContent = "Attachment unavailable";
-          bubble.appendChild(fileNotice);
+          const notice = document.createElement("small");
+          notice.textContent = "Attachment unavailable";
+          bubble.appendChild(notice);
         }
       }
-
-      // Message time
-      const time = document.createElement("small");
-      time.className = "message-time";
-      time.textContent = new Date(message.created_at)
-        .toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-
-      bubble.appendChild(time);
-
-      // Read receipts
-      if (isMine) {
-        const receipt = document.createElement("small");
-        receipt.className = "message-receipt";
-
-        receipt.textContent = message.read_at
-          ? "✓✓ Read"
-          : message.delivered_at
-            ? "✓✓ Delivered"
-            : "✓ Sent";
-
-        bubble.appendChild(receipt);
-      }
-
-      row.appendChild(bubble);
-      list.appendChild(row);
     }
+
+    // Message time
+    const time = document.createElement("small");
+    time.className = "message-time";
+    time.textContent = new Date(message.created_at)
+      .toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    bubble.appendChild(time);
+
+    // Read receipts
+    if (isMine && !message.deleted_at) {
+      const receipt = document.createElement("small");
+      receipt.className = "message-receipt";
+
+      receipt.textContent = message.read_at
+        ? "✓✓ Read"
+        : message.delivered_at
+          ? "✓✓ Delivered"
+          : "✓ Sent";
+
+      bubble.appendChild(receipt);
+    }
+
+    // Delete options
+    const deleteOptions = document.createElement("div");
+    deleteOptions.style.marginTop = "8px";
+    deleteOptions.style.display = "flex";
+    deleteOptions.style.gap = "6px";
+    deleteOptions.style.flexWrap = "wrap";
+
+    if (!message.deleted_at) {
+      // Delete for me
+      const deleteForMe = document.createElement("button");
+      deleteForMe.type = "button";
+      deleteForMe.textContent = "Delete for me";
+      deleteForMe.className = "secondary";
+
+      deleteForMe.onclick = async () => {
+        if (!confirm("Delete this message for yourself?")) return;
+
+        const { error } = await supabaseClient.rpc(
+          "delete_message_for_me",
+          { p_message_id: message.id }
+        );
+
+        if (error) {
+          alert("Could not delete message: " + error.message);
+          return;
+        }
+
+        await reloadConversationMessages();
+      };
+
+      deleteOptions.appendChild(deleteForMe);
+
+      // Delete for everyone - only for your own messages
+      if (isMine) {
+        const deleteForEveryone = document.createElement("button");
+        deleteForEveryone.type = "button";
+        deleteForEveryone.textContent = "Delete for everyone";
+        deleteForEveryone.className = "secondary";
+
+        deleteForEveryone.onclick = async () => {
+          if (!confirm("Delete this message for everyone?")) return;
+
+          const { error } = await supabaseClient.rpc(
+            "delete_message_for_everyone",
+            { p_message_id: message.id }
+          );
+
+          if (error) {
+            alert("Could not delete message: " + error.message);
+            return;
+          }
+
+          await reloadConversationMessages();
+        };
+
+        deleteOptions.appendChild(deleteForEveryone);
+      }
+    }
+
+    bubble.appendChild(deleteOptions);
+
+    row.appendChild(bubble);
+    list.appendChild(row);
+  }
+}
+
+// Reload messages after deletion
+async function reloadConversationMessages() {
+  const { data, error } = await supabaseClient
+    .from("messages")
+    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Could not reload messages:", error.message);
+    return;
   }
 
   await displayMessages(data);
-
-  // Mark incoming messages as read
-  const { error: readError } = await supabaseClient.rpc(
-    "mark_conversation_read",
-    { p_conversation_id: conversationId }
-  );
-
-  if (readError) {
-    console.error("Could not mark messages as read:", readError.message);
-  }
-await updateUnreadChatBadge();
-  // Refresh messages after updating read receipts
-  const { data: updatedMessages, error: updateError } =
-    await supabaseClient
-      .from("messages")
-      .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at")
-      .eq("conversation_id", conversationId)
-      .order("created_at", { ascending: true });
-
-  if (!updateError) {
-    await displayMessages(updatedMessages);
-  }
-
   await updateUnreadChatBadge();
-
-  // Listen for messages, typing and online presence
-  window.messageChannel = supabaseClient
-    .channel("chat-" + conversationId, {
-      config: {
-        presence: {
-          key: currentUserId
-        }
-      }
-    })
-
-    // Online presence
-    .on("presence", { event: "sync" }, () => {
-      const presenceState = window.messageChannel.presenceState();
-
-      const otherUserOnline = Object.entries(presenceState).some(
-        ([userId, sessions]) =>
-          userId !== currentUserId && sessions.length > 0
-      );
-
-      const status = document.getElementById("userOnlineStatus");
-
-      if (status) {
-        status.textContent = otherUserOnline ? "Online" : "Offline";
-      }
-    })
-
-    // Typing indicators
-    .on("broadcast", { event: "typing" }, ({ payload }) => {
-      if (payload.user_id === currentUserId) return;
-
-      const typingStatus = document.getElementById("typingIndicator");
-
-      if (typingStatus) {
-        typingStatus.style.display = payload.isTyping ? "block" : "none";
-      }
-    })
-
-    // Message changes
-    .on("postgres_changes", {
-      event: "*",
-      schema: "public",
-      table: "messages",
-      filter: "conversation_id=eq." + conversationId
-    }, async (payload) => {
-
-      if (
-        payload.eventType === "INSERT" &&
-        payload.new.sender_id !== currentUserId
-      ) {
-        const { error: liveReadError } = await supabaseClient.rpc(
-          "mark_conversation_read",
-          { p_conversation_id: conversationId }
-        );
-
-        if (liveReadError) {
-          console.error("Live read receipt error:", liveReadError.message);
-        }
-      }
-
-      const { data: newMessages, error: refreshError } =
-        await supabaseClient
-          .from("messages")
-          .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at")
-          .eq("conversation_id", conversationId)
-          .order("created_at", { ascending: true });
-
-      if (refreshError) {
-        console.error("Realtime message error:", refreshError.message);
-        return;
-      }
-
-      await displayMessages(newMessages);
-      await updateUnreadChatBadge();
-    })
-
-    .subscribe(async (status) => {
-      console.log("Chat channel status:", status);
-
-      if (status === "SUBSCRIBED") {
-        const { error } = await window.messageChannel.track({
-          user_id: currentUserId,
-          online_at: new Date().toISOString()
-        });
-
-        if (error) {
-          console.error("Presence tracking error:", error.message);
-        }
-      }
-    });
-
-  // Detect when the current user types
-  const messageInput = document.getElementById("messageInput");
-
-  if (window.typingTimeout) {
-    clearTimeout(window.typingTimeout);
-  }
-
-  messageInput.oninput = () => {
-    window.messageChannel.send({
-      type: "broadcast",
-      event: "typing",
-      payload: {
-        user_id: currentUserId,
-        isTyping: true
-      }
-    });
-
-    clearTimeout(window.typingTimeout);
-
-    window.typingTimeout = setTimeout(() => {
-      window.messageChannel?.send({
-        type: "broadcast",
-        event: "typing",
-        payload: {
-          user_id: currentUserId,
-          isTyping: false
-        }
-      });
-    }, 1500);
-  };
-
-  messageInput.onblur = () => {
-    window.messageChannel?.send({
-      type: "broadcast",
-      event: "typing",
-      payload: {
-        user_id: currentUserId,
-        isTyping: false
-      }
-    });
-  };
 }
 function closeConversation() {
   document.getElementById("messageScreen").style.display = "none";
