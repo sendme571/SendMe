@@ -2756,7 +2756,7 @@ callActive = true;
 
   } catch (error) {
     console.error("Could not start call:", error.name, error.message, error);
-    alert("Could not start the call.");
+    alert("Call error: " + error.name + " — " + error.message);
   }
 }
   async function acceptIncomingCall() {
