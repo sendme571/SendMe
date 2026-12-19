@@ -693,11 +693,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <div id="userOnlineStatus" class="small">
   Offline
 </div>
-<div id="replyPreview" style="display:none; padding:10px; margin-bottom:8px; background:#252b38; border-left:3px solid #a3e635; border-radius:8px;">
-  <small>Replying to:</small>
-  <div id="replyPreviewText"></div>
-  <button type="button" onclick="cancelReply()">✕ Cancel</button>
-</div>
+
   <div id="messageList" class="card">
     <p class="small">Your messages will appear here.</p>
   </div>
@@ -708,7 +704,11 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     id="chatFileInput"
     accept="image/*,video/*,.pdf,.doc,.docx,.txt"
   >
-
+<div id="replyPreview" style="display:none; padding:10px; margin-bottom:8px; background:#252b38; border-left:3px solid #a3e635; border-radius:8px;">
+  <small>Replying to:</small>
+  <div id="replyPreviewText"></div>
+  <button type="button" onclick="cancelReply()">✕ Cancel</button>
+</div>
   <input
     type="text"
     id="messageInput"
