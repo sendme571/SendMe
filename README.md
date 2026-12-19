@@ -1895,7 +1895,6 @@ async function displayMessages(messages) {
     return;
   }
 
-  // Find messages hidden by the current user
   const messageIds = messages.map(message => message.id);
 
   const { data: hiddenMessages, error: hiddenError } =
@@ -1914,6 +1913,19 @@ async function displayMessages(messages) {
     (hiddenMessages || []).map(item => item.message_id)
   );
 
+  // Load reactions for all messages
+  const { data: allReactions, error: reactionError } =
+    await supabaseClient
+      .from("message_reactions")
+      .select("message_id, user_id, emoji")
+      .in("message_id", messageIds);
+
+  if (reactionError) {
+    console.error("Reaction loading error:", reactionError.message);
+  }
+
+  const reactions = allReactions || [];
+
   for (const message of messages) {
     if (hiddenIds.has(message.id)) continue;
 
@@ -1926,21 +1938,17 @@ async function displayMessages(messages) {
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
 
-    // Deleted for everyone
     if (message.deleted_at) {
       const deletedText = document.createElement("i");
       deletedText.textContent = "This message was deleted.";
       bubble.appendChild(deletedText);
-
     } else {
-      // Message text
       if (message.body) {
         const text = document.createElement("div");
         text.textContent = message.body;
         bubble.appendChild(text);
       }
 
-      // Attachments
       if (message.attachment_path) {
         const { data: fileData, error: fileError } =
           await supabaseClient.storage
@@ -2007,7 +2015,6 @@ async function displayMessages(messages) {
     if (isMine && !message.deleted_at) {
       const receipt = document.createElement("small");
       receipt.className = "message-receipt";
-
       receipt.textContent = message.read_at
         ? "✓✓ Read"
         : message.delivered_at
@@ -2017,7 +2024,7 @@ async function displayMessages(messages) {
       bubble.appendChild(receipt);
     }
 
-    // Long-press delete menu
+    // Delete menu
     if (!message.deleted_at) {
       let pressTimer = null;
 
@@ -2099,24 +2106,45 @@ async function displayMessages(messages) {
       });
     }
 
-    // Message reactions
+    // Reaction display and counts
     if (!message.deleted_at) {
+      const messageReactions = reactions.filter(
+        reaction => reaction.message_id === message.id
+      );
+
       const reactionBar = document.createElement("div");
       reactionBar.className = "message-reactions";
       reactionBar.style.display = "flex";
-      reactionBar.style.gap = "8px";
-      reactionBar.style.marginTop = "6px";
+      reactionBar.style.flexWrap = "wrap";
+      reactionBar.style.gap = "6px";
+      reactionBar.style.marginTop = "8px";
 
       const emojis = ["❤️", "😂", "👍", "😮", "😢"];
 
       emojis.forEach(emoji => {
-        const reactionButton = document.createElement("button");
-        reactionButton.type = "button";
-        reactionButton.textContent = emoji;
-        reactionButton.style.padding = "5px 8px";
-        reactionButton.style.borderRadius = "20px";
+        const emojiReactions = messageReactions.filter(
+          reaction => reaction.emoji === emoji
+        );
 
-        reactionButton.onclick = async () => {
+        const myReaction = emojiReactions.some(
+          reaction => reaction.user_id === currentUserId
+        );
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = emoji +
+          (emojiReactions.length ? " " + emojiReactions.length : "");
+
+        button.style.padding = "5px 8px";
+        button.style.borderRadius = "20px";
+        button.style.border = myReaction
+          ? "2px solid #9cff57"
+          : "1px solid #888";
+        button.style.background = myReaction
+          ? "rgba(156,255,87,0.15)"
+          : "transparent";
+
+        button.onclick = async () => {
           const { data: existing, error: fetchError } =
             await supabaseClient
               .from("message_reactions")
@@ -2160,7 +2188,7 @@ async function displayMessages(messages) {
           await reloadConversationMessages();
         };
 
-        reactionBar.appendChild(reactionButton);
+        reactionBar.appendChild(button);
       });
 
       bubble.appendChild(reactionBar);
