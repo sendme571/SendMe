@@ -2610,6 +2610,7 @@ let localCallStream = null;
 let peerConnection = null;
 let activeCallType = null;
 let incomingCall = false;
+  let otherUserId = null;
 let incomingCallSignal = null; 
 let pendingIceCandidates = [];
 let callActive = false; 
