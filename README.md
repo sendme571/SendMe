@@ -2755,7 +2755,7 @@ callActive = true;
     console.log("Outgoing call signal sent.");
 
   } catch (error) {
-    console.error("Could not start call:", error);
+    console.error("Could not start call:", error.name, error.message, error);
     alert("Could not start the call.");
   }
 }
