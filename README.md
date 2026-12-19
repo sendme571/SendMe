@@ -693,6 +693,11 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <div id="userOnlineStatus" class="small">
   Offline
 </div>
+<div id="replyPreview" style="display:none; padding:10px; margin-bottom:8px; background:#252b38; border-left:3px solid #a3e635; border-radius:8px;">
+  <small>Replying to:</small>
+  <div id="replyPreviewText"></div>
+  <button type="button" onclick="cancelReply()">✕ Cancel</button>
+</div>
   <div id="messageList" class="card">
     <p class="small">Your messages will appear here.</p>
   </div>
@@ -755,7 +760,22 @@ try {
 } catch (error) {
   console.error("Supabase setup error:", error);
 }
+  
+let replyToMessageId = null;
+  function startReply(messageId, messageText) {
+  replyToMessageId = messageId;
 
+  document.getElementById("replyPreviewText").textContent =
+    messageText || "Attachment";
+
+  document.getElementById("replyPreview").style.display = "block";
+}
+
+function cancelReply() {
+  replyToMessageId = null;
+  document.getElementById("replyPreview").style.display = "none";
+  document.getElementById("replyPreviewText").textContent = "";
+}
 function showScreen(id, button) {
   document.querySelectorAll(".screen").forEach(screen => {
     screen.classList.remove("active");
@@ -1999,7 +2019,23 @@ async function displayMessages(messages) {
         }
       }
     }
+    
+// Reply preview for an existing reply
+if (message.reply_to_message_id) {
+  const originalMessage = messages.find(
+    item => item.id === message.reply_to_message_id
+  );
 
+  const replyQuote = document.createElement("div");
+  replyQuote.style.padding = "6px";
+  replyQuote.style.marginBottom = "8px";
+  replyQuote.style.borderLeft = "3px solid #a3e635";
+  replyQuote.style.background = "rgba(0,0,0,0.15)";
+  replyQuote.style.borderRadius = "5px";
+  replyQuote.textContent = originalMessage?.body || "Original message";
+
+  bubble.appendChild(replyQuote);
+}
     // Message time
     const time = document.createElement("small");
     time.className = "message-time";
@@ -2024,6 +2060,19 @@ async function displayMessages(messages) {
       bubble.appendChild(receipt);
     }
 
+    // Reply button
+if (!message.deleted_at) {
+  const replyButton = document.createElement("button");
+  replyButton.type = "button";
+  replyButton.textContent = "↩ Reply";
+  replyButton.className = "secondary";
+
+  replyButton.onclick = () => {
+    startReply(message.id, message.body);
+  };
+
+  bubble.appendChild(replyButton);
+}
     // Delete menu
     if (!message.deleted_at) {
       let pressTimer = null;
@@ -2410,6 +2459,7 @@ if (!allowed) {
       conversation_id: activeConversationId,
       sender_id: user.id,
       body: body,
+      reply_to_message_id: replyToMessageId,
       attachment_path: attachmentPath,
       attachment_name: attachmentName,
       attachment_type: attachmentType
@@ -2422,6 +2472,7 @@ if (!allowed) {
 
   input.value = "";
   fileInput.value = "";
+    cancelReply();
 
   await openConversation(activeConversationId);
 }
