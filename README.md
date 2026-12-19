@@ -1894,7 +1894,7 @@ async function openConversation(conversationId) {
   // Load existing messages
   const { data, error } = await supabaseClient
     .from("messages")
-    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at")
+    .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at, reply_to_message_id")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
 
