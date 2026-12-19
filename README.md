@@ -1954,7 +1954,26 @@ async function displayMessages(messages) {
 
     const isMine = message.sender_id === currentUserId;
     row.classList.add(isMine ? "mine" : "theirs");
+// Swipe right to reply
+let swipeStartX = 0;
+let swipeStartY = 0;
 
+row.addEventListener("pointerdown", event => {
+  swipeStartX = event.clientX;
+  swipeStartY = event.clientY;
+});
+
+row.addEventListener("pointerup", event => {
+  const swipeDistanceX = event.clientX - swipeStartX;
+  const swipeDistanceY = event.clientY - swipeStartY;
+
+  if (
+    swipeDistanceX > 70 &&
+    Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY)
+  ) {
+    startReply(message.id, message.body);
+  }
+});
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
 
@@ -2060,19 +2079,6 @@ if (message.reply_to_message_id) {
       bubble.appendChild(receipt);
     }
 
-    // Reply button
-if (!message.deleted_at) {
-  const replyButton = document.createElement("button");
-  replyButton.type = "button";
-  replyButton.textContent = "↩ Reply";
-  replyButton.className = "secondary";
-
-  replyButton.onclick = () => {
-    startReply(message.id, message.body);
-  };
-
-  bubble.appendChild(replyButton);
-}
     // Delete menu
     if (!message.deleted_at) {
       let pressTimer = null;
