@@ -2245,6 +2245,21 @@ window.messageChannel = supabaseClient
         !payload.payload.stopped ? "block" : "none";
     }
   })
+ .on("postgres_changes", {
+    event: "*",
+    schema: "public",
+    table: "message_reactions"
+  }, async () => {
+    const { data: updatedMessages } = await supabaseClient
+      .from("messages")
+      .select("id, sender_id, body, created_at, attachment_path, attachment_name, attachment_type, delivered_at, read_at, deleted_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+
+    if (updatedMessages) {
+      await displayMessages(updatedMessages);
+    }
+  }) 
   .on("postgres_changes", {
     event: "*",
     schema: "public",
