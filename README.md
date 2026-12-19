@@ -1110,6 +1110,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   }
 
   currentUserId = user.id;
+  listenForIncomingCalls();    
   await updateUnreadChatBadge();
 // Remove previous delivery listener
 if (window.deliveryChannel) {
@@ -1961,7 +1962,27 @@ let activeConversationId = null;
 
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
+let otherUserId = null;
+  const { data: members, error: membersError } = await supabaseClient
+  .from("conversation_members")
+  .select("user_id")
+  .eq("conversation_id", conversationId);
 
+if (membersError) {
+  console.error("Could not load call participants:", membersError.message);
+  return;
+}
+
+const otherMember = members.find(
+  member => member.user_id !== currentUserId
+);
+
+if (!otherMember) {
+  console.error("Other conversation participant not found.");
+  return;
+}
+
+otherUserId = otherMember.user_id;
   if (window.messageChannel) {
     await supabaseClient.removeChannel(window.messageChannel);
     window.messageChannel = null;
@@ -2475,6 +2496,7 @@ function closeConversation() {
   window.messageChannel = null;
 }
   activeConversationId = null;
+  otherUserId = null;
 }
  
   async function sendMessage(event) {
@@ -2579,7 +2601,110 @@ let voiceLocked = false;
 let voiceCancelled = false;
 let voiceStream = null;
 let voiceStartPending = false;
+let localCallStream = null;
+let peerConnection = null;
+let activeCallType = null;
+let incomingCall = false;
+  const callConfiguration = {
+  iceServers: [
+    {
+      urls: "stun:stun.l.google.com:19302"
+    }
+  ]
+};
+  function createPeerConnection() {
+  peerConnection = new RTCPeerConnection(callConfiguration);
 
+  peerConnection.onicecandidate = event => {
+    if (event.candidate) {
+      console.log("ICE candidate ready:", event.candidate);
+    }
+  };
+
+  peerConnection.onconnectionstatechange = () => {
+    console.log("Call connection state:", peerConnection.connectionState);
+  };
+
+  peerConnection.ontrack = event => {
+    console.log("Remote audio/video stream received.");
+  };
+
+  return peerConnection;
+}
+  async function getCallMedia(callType) {
+  try {
+    localCallStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: callType === "video"
+    });
+
+    return localCallStream;
+
+  } catch (error) {
+    alert("Could not access your microphone or camera: " + error.message);
+    return null;
+  }
+}
+  function addLocalTracks() {
+  if (!peerConnection || !localCallStream) return;
+
+  localCallStream.getTracks().forEach(track => {
+    peerConnection.addTrack(track, localCallStream);
+  });
+}
+  async function sendCallSignal(type, signalData = null) {
+  if (!activeConversationId || !otherUserId) {
+    console.error("Call participants are not ready.");
+    return false;
+  }
+
+  const { error } = await supabaseClient
+    .from("call_signals")
+    .insert({
+      conversation_id: activeConversationId,
+      sender_id: currentUserId,
+      recipient_id: otherUserId,
+      signal_type: type,
+      signal_data: signalData
+    });
+
+  if (error) {
+    console.error("Call signal error:", error.message);
+    return false;
+  }
+
+  return true;
+}
+ async function startCall(callType) {
+  activeCallType = callType;
+
+  const stream = await getCallMedia(callType);
+  if (!stream) return;
+
+  createPeerConnection();
+  addLocalTracks();
+
+  try {
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+
+    const sent = await sendCallSignal("offer", {
+      sdp: peerConnection.localDescription,
+      callType: callType
+    });
+
+    if (!sent) {
+      alert("Could not send the call invitation.");
+      return;
+    }
+
+    console.log("Outgoing call signal sent.");
+
+  } catch (error) {
+    console.error("Could not start call:", error);
+    alert("Could not start the call.");
+  }
+}
  const button = document.getElementById("recordVoiceButton");
 button.style.touchAction = "none";
 let voiceStartX = 0;
@@ -3045,7 +3170,36 @@ document.getElementById("sendSubmissionButton").addEventListener("click", async 
   message.textContent = "Work submitted successfully! The customer can now review it.";
 
   button.disabled = false;
-});  
+}); 
+  document.getElementById("voiceCallButton").addEventListener("click", () => {
+  startCall("audio");
+});
+  document.getElementById("videoCallButton").addEventListener("click", () => {
+  startCall("video");
+}); 
+  let callSignalChannel = null;
+
+function listenForIncomingCalls() {
+  if (callSignalChannel) {
+    supabaseClient.removeChannel(callSignalChannel);
+  }
+
+  callSignalChannel = supabaseClient
+    .channel("sendme-call-signals")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "call_signals",
+        filter: `recipient_id=eq.${currentUserId}`
+      },
+      payload => {
+        console.log("Incoming call signal:", payload.new);
+      }
+    )
+    .subscribe();
+}
 </script>
 
 </body>
