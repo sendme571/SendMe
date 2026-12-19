@@ -2538,7 +2538,7 @@ let voiceStream = null;
 let voiceStartPending = false;
 
  const button = document.getElementById("recordVoiceButton");
-
+button.style.touchAction = "none";
 let voiceStartX = 0;
 let voiceStartY = 0;
 let voicePointerActive = false;
@@ -2715,7 +2715,7 @@ button.addEventListener("pointermove", event => {
   const moveX = event.clientX - voiceStartX;
   const moveY = event.clientY - voiceStartY;
 
-  if (moveX < -80) {
+  if (moveY < -40) {
     voiceCancelled = true;
     voicePointerActive = false;
     voiceRecorder.stop();
