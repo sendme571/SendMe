@@ -2537,7 +2537,7 @@ let voiceCancelled = false;
 let voiceStream = null;
 let voiceStartPending = false;
 
-const button = document.getElementById("recordVoiceButton");
+ const button = document.getElementById("recordVoiceButton");
 
 let voiceStartX = 0;
 let voiceStartY = 0;
@@ -2761,6 +2761,7 @@ button.addEventListener("pointercancel", () => {
     voiceRecorder.stop();
   }
 });
+  
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
   const list = document.getElementById("adminDisputeList");
