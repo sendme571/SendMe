@@ -2536,9 +2536,8 @@ let voiceLocked = false;
 let voiceCancelled = false;
 let voiceStream = null;
 let voiceStartPending = false;
-document.getElementById("recordVoiceButton").addEventListener("click", async () => {
 
-  const button = document.getElementById("recordVoiceButton");
+const button = document.getElementById("recordVoiceButton");
 
 let voiceStartX = 0;
 let voiceStartY = 0;
