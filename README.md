@@ -730,7 +730,12 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
         <path d="m16 10 5-3v10l-5-3"/>
       </svg>
     </button>
-
+<button type="button" id="endCallButton"
+  title="End call"
+  style="background:#dc2626;border:none;color:white;
+  padding:8px 12px;border-radius:8px;">
+  End Call
+</button>
   </div>
 </div>
 <div id="userOnlineStatus" class="small">
@@ -2605,6 +2610,9 @@ let localCallStream = null;
 let peerConnection = null;
 let activeCallType = null;
 let incomingCall = false;
+let incomingCallSignal = null; 
+let pendingIceCandidates = [];
+let callActive = false; 
   const callConfiguration = {
   iceServers: [
     {
@@ -2612,12 +2620,12 @@ let incomingCall = false;
     }
   ]
 };
-  function createPeerConnection() {
+ function createPeerConnection() {
   peerConnection = new RTCPeerConnection(callConfiguration);
 
   peerConnection.onicecandidate = event => {
     if (event.candidate) {
-      console.log("ICE candidate ready:", event.candidate);
+      sendCallSignal("ice-candidate", event.candidate.toJSON());
     }
   };
 
@@ -2627,16 +2635,62 @@ let incomingCall = false;
 
   peerConnection.ontrack = event => {
     console.log("Remote audio/video stream received.");
+
+    let remoteAudio = document.getElementById("remoteCallAudio");
+
+    if (!remoteAudio) {
+      remoteAudio = document.createElement("audio");
+      remoteAudio.id = "remoteCallAudio";
+      remoteAudio.autoplay = true;
+      document.body.appendChild(remoteAudio);
+    }
+
+    remoteAudio.srcObject = event.streams[0];
+
+    if (activeCallType === "video") {
+      let remoteVideo = document.getElementById("remoteCallVideo");
+
+      if (!remoteVideo) {
+        remoteVideo = document.createElement("video");
+        remoteVideo.id = "remoteCallVideo";
+        remoteVideo.autoplay = true;
+        remoteVideo.playsInline = true;
+        remoteVideo.style.width = "100%";
+        remoteVideo.style.maxWidth = "400px";
+        remoteVideo.style.borderRadius = "12px";
+        document.body.appendChild(remoteVideo);
+      }
+
+      remoteVideo.srcObject = event.streams[0];
+    }
   };
 
   return peerConnection;
 }
-  async function getCallMedia(callType) {
+ async function getCallMedia(callType) {
   try {
     localCallStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
       video: callType === "video"
     });
+
+    if (callType === "video") {
+      let localVideo = document.getElementById("localCallVideo");
+
+      if (!localVideo) {
+        localVideo = document.createElement("video");
+        localVideo.id = "localCallVideo";
+        localVideo.autoplay = true;
+        localVideo.muted = true;
+        localVideo.playsInline = true;
+        localVideo.style.width = "100%";
+        localVideo.style.maxWidth = "400px";
+        localVideo.style.borderRadius = "12px";
+        document.body.appendChild(localVideo);
+      }
+
+      localVideo.srcObject = localCallStream;
+    }
 
     return localCallStream;
 
@@ -2677,7 +2731,7 @@ let incomingCall = false;
 }
  async function startCall(callType) {
   activeCallType = callType;
-
+callActive = true;
   const stream = await getCallMedia(callType);
   if (!stream) return;
 
@@ -2703,6 +2757,83 @@ let incomingCall = false;
   } catch (error) {
     console.error("Could not start call:", error);
     alert("Could not start the call.");
+  }
+}
+  async function acceptIncomingCall() {
+  if (!incomingCallSignal) return;
+
+  try {
+    activeConversationId = incomingCallSignal.conversation_id;
+    otherUserId = incomingCallSignal.sender_id;
+    activeCallType = incomingCallSignal.signal_data.callType;
+callActive = true;
+    const stream = await getCallMedia(activeCallType);
+    if (!stream) return;
+
+    createPeerConnection();
+    addLocalTracks();
+
+    await peerConnection.setRemoteDescription(
+      new RTCSessionDescription(incomingCallSignal.signal_data.sdp)
+    );
+for (const candidate of pendingIceCandidates) {
+  await peerConnection.addIceCandidate(
+    new RTCIceCandidate(candidate)
+  );
+}
+async function endCall(notifyOther = true) {
+  if (callActive && notifyOther) {
+  await sendCallSignal("hangup");
+}
+  callActive = false;
+  incomingCall = false;
+  incomingCallSignal = null;
+  pendingIceCandidates = [];
+
+  if (peerConnection) {
+    peerConnection.close();
+    peerConnection = null;
+  }
+
+  if (localCallStream) {
+    localCallStream.getTracks().forEach(track => track.stop());
+    localCallStream = null;
+  }
+
+  const remoteAudio = document.getElementById("remoteCallAudio");
+  const remoteVideo = document.getElementById("remoteCallVideo");
+  const localVideo = document.getElementById("localCallVideo");
+
+  if (remoteAudio) remoteAudio.remove();
+  if (remoteVideo) remoteVideo.remove();
+  if (localVideo) localVideo.remove();
+
+  activeCallType = null;
+
+  console.log("Call ended and media devices released.");
+}
+pendingIceCandidates = [];
+    const answer = await peerConnection.createAnswer();
+
+    await peerConnection.setLocalDescription(answer);
+
+    const sent = await sendCallSignal("answer", {
+      sdp: peerConnection.localDescription
+    });
+
+    if (!sent) {
+      alert("Could not send the call answer.");
+      return;
+    }
+
+    incomingCall = false;
+    incomingCallSignal = null;
+
+    console.log("Call answer sent.");
+
+  } catch (error) {
+    console.error("Could not accept call:", error);
+    alert("Could not accept the call.");
   }
 }
  const button = document.getElementById("recordVoiceButton");
@@ -3177,6 +3308,9 @@ document.getElementById("sendSubmissionButton").addEventListener("click", async 
   document.getElementById("videoCallButton").addEventListener("click", () => {
   startCall("video");
 }); 
+  document.getElementById("endCallButton").addEventListener("click", () => {
+  endCall();
+});
   let callSignalChannel = null;
 
 function listenForIncomingCalls() {
@@ -3194,8 +3328,75 @@ function listenForIncomingCalls() {
         table: "call_signals",
         filter: `recipient_id=eq.${currentUserId}`
       },
-      payload => {
-        console.log("Incoming call signal:", payload.new);
+      async payload => {
+        const signal = payload.new;
+
+        console.log("Incoming call signal:", signal);
+
+       if (signal.signal_type === "offer") {
+  incomingCallSignal = signal;
+  incomingCall = true;
+
+  activeConversationId = signal.conversation_id;
+  otherUserId = signal.sender_id;
+
+  const callType = signal.signal_data?.callType === "video"
+    ? "video"
+    : "voice";
+
+  const accept = confirm(
+    "Incoming " + callType + " call. Accept?"
+  );
+
+  if (accept) {
+    await acceptIncomingCall();
+  } else {
+    await sendCallSignal("hangup");
+    incomingCall = false;
+    incomingCallSignal = null;
+  }
+}
+
+        if (signal.signal_type === "answer" && peerConnection) {
+          await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(signal.signal_data.sdp)
+          );
+
+          console.log("Call answer received.");
+          for (const candidate of pendingIceCandidates) {
+  await peerConnection.addIceCandidate(
+    new RTCIceCandidate(candidate)
+  );
+}
+
+pendingIceCandidates = [];
+        }
+
+        if (signal.signal_type === "ice-candidate") {
+  if (
+    peerConnection &&
+    peerConnection.remoteDescription &&
+    peerConnection.remoteDescription.type
+  ) {
+    try {
+      await peerConnection.addIceCandidate(
+        new RTCIceCandidate(signal.signal_data)
+      );
+
+      console.log("Remote ICE candidate added.");
+    } catch (error) {
+      console.error("Could not add ICE candidate:", error);
+    }
+  } else {
+    pendingIceCandidates.push(signal.signal_data);
+    console.log("ICE candidate saved for later.");
+  }
+}
+        if (signal.signal_type === "hangup") {
+  console.log("Other person ended the call.");
+  await endCall(false);
+  alert("The other person ended the call.");
+}
       }
     )
     .subscribe();
