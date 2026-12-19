@@ -699,31 +699,55 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </div>
 
   <form id="messageForm">
+
   <input
     type="file"
     id="chatFileInput"
     accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+    style="display:none;"
   >
-<div id="replyPreview" style="display:none; padding:10px; margin-bottom:8px; background:#252b38; border-left:3px solid #a3e635; border-radius:8px;">
-  <small>Replying to:</small>
-  <div id="replyPreviewText"></div>
-  <button type="button" onclick="cancelReply()">✕ Cancel</button>
-</div>
-  <input
-    type="text"
-    id="messageInput"
-    placeholder="Type a message..."
-  >
-<div id="typingIndicator" class="small" style="display:none;">
-  Someone is typing...
-</div>
-  <button type="button" id="recordVoiceButton" class="secondary">
-    🎤 Record Voice
-  </button>
 
-  <button type="submit" class="primary full">
-    Send
-  </button>
+  <div
+    id="replyPreview"
+    style="display:none; padding:10px; margin-bottom:8px; background:#252b38; border-left:3px solid #a3e635; border-radius:8px;"
+  >
+    <small>Replying to:</small>
+    <div id="replyPreviewText"></div>
+    <button type="button" onclick="cancelReply()">✕ Cancel</button>
+  </div>
+
+  <div id="typingIndicator" class="small" style="display:none;">
+    Someone is typing...
+  </div>
+
+  <div style="display:flex; align-items:center; gap:8px; width:100%;">
+
+    <label
+      for="chatFileInput"
+      style="cursor:pointer; font-size:22px; padding:8px;"
+    >📎</label>
+
+    <input
+      type="text"
+      id="messageInput"
+      placeholder="Type a message..."
+      style="flex:1; min-width:0; margin:0;"
+    >
+
+    <button
+      type="button"
+      id="recordVoiceButton"
+      class="secondary"
+      style="padding:10px;"
+    >🎤</button>
+
+    <button
+      type="submit"
+      class="primary"
+      style="padding:10px 14px;"
+    >➤</button>
+
+  </div>
 </form>
 </div>
   </div>
