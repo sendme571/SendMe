@@ -689,7 +689,50 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     ← Back to Chats
   </button>
 
-  <h3>Conversation</h3>
+<div style="
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:10px 0 15px;
+">
+  <h3 style="margin:0;">Conversation</h3>
+
+  <div style="display:flex; align-items:center; gap:18px;">
+
+    <button type="button" id="voiceCallButton"
+      title="Voice call"
+      style="background:none;border:none;color:#a3e635;padding:8px;">
+      <svg width="25" height="25" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+        19.79 19.79 0 0 1-8.63-3.07
+        19.5 19.5 0 0 1-6-6
+        19.79 19.79 0 0 1-3.07-8.67
+        A2 2 0 0 1 4.11 2h3
+        a2 2 0 0 1 2 1.72
+        c.12.96.36 1.9.7 2.79
+        a2 2 0 0 1-.45 2.11L8.09 9.91
+        a16 16 0 0 0 6 6l1.27-1.27
+        a2 2 0 0 1 2.11-.45
+        c.89.34 1.83.58 2.79.7
+        A2 2 0 0 1 22 16.92z"/>
+      </svg>
+    </button>
+
+    <button type="button" id="videoCallButton"
+      title="Video call"
+      style="background:none;border:none;color:#a3e635;padding:8px;">
+      <svg width="25" height="25" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="13" height="14" rx="2"/>
+        <path d="m16 10 5-3v10l-5-3"/>
+      </svg>
+    </button>
+
+  </div>
+</div>
 <div id="userOnlineStatus" class="small">
   Offline
 </div>
