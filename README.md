@@ -752,15 +752,17 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     cursor:pointer;
   "
 >
-  <svg width="23" height="23" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor"
-       stroke-width="2" stroke-linecap="round"
-       stroke-linejoin="round">
-    <rect x="9" y="2" width="6" height="12" rx="3"/>
-    <path d="M5 10a7 7 0 0 0 14 0"/>
-    <path d="M12 17v5"/>
-    <path d="M8 22h8"/>
-  </svg>
+ <svg width="23" height="23" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor"
+     stroke-width="2" stroke-linecap="round"
+     stroke-linejoin="round">
+  <path d="M2 10v4"/>
+  <path d="M6 6v12"/>
+  <path d="M10 3v18"/>
+  <path d="M14 7v10"/>
+  <path d="M18 5v14"/>
+  <path d="M22 10v4"/>
+</svg>
 </button>
     <button
       type="submit"
@@ -2527,104 +2529,238 @@ if (!allowed) {
 
   await openConversation(activeConversationId);
 }
-  let voiceRecorder = null;
+let voiceRecorder = null;
 let voiceChunks = [];
 let isRecordingVoice = false;
-
+let voiceLocked = false;
+let voiceCancelled = false;
+let voiceStream = null;
+let voiceStartPending = false;
 document.getElementById("recordVoiceButton").addEventListener("click", async () => {
 
   const button = document.getElementById("recordVoiceButton");
 
-  if (!isRecordingVoice) {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true
+let voiceStartX = 0;
+let voiceStartY = 0;
+let voicePointerActive = false;
+let voiceCancelRequested = false;
+
+function resetVoiceButton() {
+  button.innerHTML = `
+    <svg width="23" height="23" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round">
+      <path d="M2 10v4"/>
+      <path d="M6 6v12"/>
+      <path d="M10 3v18"/>
+      <path d="M14 7v10"/>
+      <path d="M18 5v14"/>
+      <path d="M22 10v4"/>
+    </svg>
+  `;
+  button.style.background = "#a3e635";
+  button.style.color = "#101827";
+  button.title = "Hold to record";
+}
+
+async function startVoiceRecording() {
+  if (isRecordingVoice || voiceStartPending) return;
+
+  voiceStartPending = true;
+  voiceCancelled = false;
+
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    if (!voicePointerActive || voiceCancelRequested) {
+      voiceStream.getTracks().forEach(track => track.stop());
+      voiceStream = null;
+      voiceStartPending = false;
+      return;
+    }
+
+    voiceChunks = [];
+    voiceRecorder = new MediaRecorder(voiceStream);
+
+    voiceRecorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        voiceChunks.push(event.data);
+      }
+    };
+
+    voiceRecorder.onstop = async () => {
+      const cancelled = voiceCancelled;
+
+      if (voiceStream) {
+        voiceStream.getTracks().forEach(track => track.stop());
+        voiceStream = null;
+      }
+
+      isRecordingVoice = false;
+      voiceLocked = false;
+      voiceStartPending = false;
+      voicePointerActive = false;
+
+      if (cancelled) {
+        voiceChunks = [];
+        voiceCancelled = false;
+        resetVoiceButton();
+        return;
+      }
+
+      const audioBlob = new Blob(voiceChunks, {
+        type: voiceRecorder.mimeType || "audio/webm"
       });
 
       voiceChunks = [];
 
-      voiceRecorder = new MediaRecorder(stream);
+      if (audioBlob.size > 10 * 1024 * 1024) {
+        alert("Voice note must be smaller than 10 MB.");
+        resetVoiceButton();
+        return;
+      }
 
-      voiceRecorder.ondataavailable = event => {
-        if (event.data.size > 0) {
-          voiceChunks.push(event.data);
-        }
-      };
+      const file = new File(
+        [audioBlob],
+        "voice-note-" + Date.now() + ".webm",
+        { type: audioBlob.type }
+      );
 
-      voiceRecorder.onstop = async () => {
-        const audioBlob = new Blob(voiceChunks, {
-          type: voiceRecorder.mimeType || "audio/webm"
+      const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !user || !activeConversationId) {
+        alert("Please open a conversation and log in first.");
+        resetVoiceButton();
+        return;
+      }
+
+      const attachmentPath =
+        "conversations/" + activeConversationId +
+        "/" + user.id +
+        "/" + file.name;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("chat-files")
+        .upload(attachmentPath, file);
+
+      if (uploadError) {
+        alert("Voice upload failed: " + uploadError.message);
+        resetVoiceButton();
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("messages")
+        .insert({
+          conversation_id: activeConversationId,
+          sender_id: user.id,
+          body: "",
+          attachment_path: attachmentPath,
+          attachment_name: file.name,
+          attachment_type: file.type
         });
 
-        stream.getTracks().forEach(track => track.stop());
+      if (error) {
+        alert("Voice message could not be sent: " + error.message);
+        resetVoiceButton();
+        return;
+      }
 
-        if (audioBlob.size > 10 * 1024 * 1024) {
-          alert("Voice note must be smaller than 10 MB.");
-          return;
-        }
+      resetVoiceButton();
+      await openConversation(activeConversationId);
+    };
 
-        const file = new File(
-          [audioBlob],
-          "voice-note-" + Date.now() + ".webm",
-          { type: audioBlob.type }
-        );
+    voiceRecorder.start();
+    isRecordingVoice = true;
+    voiceLocked = false;
 
-        const { data: { user }, error: userError } =
-          await supabaseClient.auth.getUser();
+    button.style.background = "#ef4444";
+    button.style.color = "white";
+    button.title = "Recording...";
 
-        if (userError || !user || !activeConversationId) {
-          alert("Please open a conversation and log in first.");
-          return;
-        }
+  } catch (error) {
+    alert("Microphone access failed: " + error.message);
+    resetVoiceButton();
+  } finally {
+    voiceStartPending = false;
+  }
+}
 
-        const attachmentPath =
-          "conversations/" + activeConversationId +
-          "/" + user.id +
-          "/" + file.name;
+button.addEventListener("pointerdown", event => {
+  event.preventDefault();
 
-        const { error: uploadError } = await supabaseClient
-          .storage
-          .from("chat-files")
-          .upload(attachmentPath, file);
-
-        if (uploadError) {
-          alert("Voice upload failed: " + uploadError.message);
-          return;
-        }
-
-        const { error } = await supabaseClient
-          .from("messages")
-          .insert({
-            conversation_id: activeConversationId,
-            sender_id: user.id,
-            body: "",
-            attachment_path: attachmentPath,
-            attachment_name: file.name,
-            attachment_type: file.type
-          });
-
-        if (error) {
-          alert("Voice message could not be sent: " + error.message);
-          return;
-        }
-
-        await openConversation(activeConversationId);
-      };
-
-      voiceRecorder.start();
-      isRecordingVoice = true;
-      button.textContent = "⏹ Stop Recording";
-
-    } catch (error) {
-      alert("Microphone access failed: " + error.message);
-    }
-
-  } else {
+  if (isRecordingVoice && voiceLocked) {
     voiceRecorder.stop();
-    isRecordingVoice = false;
-    button.textContent = "🎤 Record Voice";
+    resetVoiceButton();
+    return;
   }
 
+  if (isRecordingVoice || voiceStartPending) return;
+
+  voicePointerActive = true;
+  voiceCancelRequested = false;
+  voiceStartX = event.clientX;
+  voiceStartY = event.clientY;
+
+  button.setPointerCapture(event.pointerId);
+  startVoiceRecording();
+});
+
+button.addEventListener("pointermove", event => {
+  if (!voicePointerActive || !isRecordingVoice || voiceLocked) return;
+
+  const moveX = event.clientX - voiceStartX;
+  const moveY = event.clientY - voiceStartY;
+
+  if (moveX < -80) {
+    voiceCancelled = true;
+    voicePointerActive = false;
+    voiceRecorder.stop();
+    resetVoiceButton();
+    return;
+  }
+
+  if (moveY < -80) {
+    voiceLocked = true;
+    button.title = "Recording locked. Tap to send";
+    button.style.background = "#a3e635";
+    button.style.color = "#101827";
+  }
+});
+
+button.addEventListener("pointerup", () => {
+  if (!voicePointerActive) return;
+
+  voicePointerActive = false;
+
+  if (voiceStartPending) {
+    voiceCancelRequested = true;
+    return;
+  }
+
+  if (isRecordingVoice && !voiceLocked) {
+    voiceRecorder.stop();
+  }
+});
+
+button.addEventListener("pointercancel", () => {
+  if (!voicePointerActive) return;
+
+  voicePointerActive = false;
+
+  if (voiceStartPending) {
+    voiceCancelRequested = true;
+    return;
+  }
+
+  if (isRecordingVoice && !voiceLocked) {
+    voiceCancelled = true;
+    voiceRecorder.stop();
+  }
 });
   async function loadAdminDisputes() {
   const message = document.getElementById("adminMessage");
