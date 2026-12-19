@@ -734,13 +734,34 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
       style="flex:1; min-width:0; margin:0;"
     >
 
-    <button
-      type="button"
-      id="recordVoiceButton"
-      class="secondary"
-      style="padding:10px;"
-    >🎤</button>
-
+   <button
+  type="button"
+  id="recordVoiceButton"
+  style="
+    width:44px;
+    height:44px;
+    min-width:44px;
+    border-radius:50%;
+    border:none;
+    background:#a3e635;
+    color:#101827;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    cursor:pointer;
+  "
+>
+  <svg width="23" height="23" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round"
+       stroke-linejoin="round">
+    <rect x="9" y="2" width="6" height="12" rx="3"/>
+    <path d="M5 10a7 7 0 0 0 14 0"/>
+    <path d="M12 17v5"/>
+    <path d="M8 22h8"/>
+  </svg>
+</button>
     <button
       type="submit"
       class="primary"
