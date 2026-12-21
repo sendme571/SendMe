@@ -846,7 +846,7 @@ const SUPABASE_URL = "https://yupaqvuanuejqfoehjjl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iDCWScxC0ugbd-6slariVg_8TPV5Sz9";
 
 let supabaseClient = null;
-
+let otherUserId = null;
 try {
   if (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_KEY.startsWith("sb_publishable_")) {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -2610,7 +2610,6 @@ let localCallStream = null;
 let peerConnection = null;
 let activeCallType = null;
 let incomingCall = false;
-  let otherUserId = null;
 let incomingCallSignal = null; 
 let pendingIceCandidates = [];
 let callActive = false; 
