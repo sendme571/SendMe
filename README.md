@@ -2634,7 +2634,10 @@ let callActive = false;
   ]
 };
  function createPeerConnection() {
-  peerConnection = new RTCPeerConnection(callConfiguration);
+  peerConnection = new RTCPeerConnection({
+  ...callConfiguration,
+  iceTransportPolicy: "relay"
+});
 
   peerConnection.onicecandidate = event => {
     if (event.candidate) {
