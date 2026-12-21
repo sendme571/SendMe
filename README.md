@@ -2785,10 +2785,36 @@ for (const candidate of pendingIceCandidates) {
     new RTCIceCandidate(candidate)
   );
 }
-async function endCall(notifyOther = true) {
-  if (callActive && notifyOther) {
-  await sendCallSignal("hangup");
+
+pendingIceCandidates = [];
+    const answer = await peerConnection.createAnswer();
+
+    await peerConnection.setLocalDescription(answer);
+
+    const sent = await sendCallSignal("answer", {
+      sdp: peerConnection.localDescription
+    });
+
+    if (!sent) {
+      alert("Could not send the call answer.");
+      return;
+    }
+
+    incomingCall = false;
+    incomingCallSignal = null;
+
+    console.log("Call answer sent.");
+
+  } catch (error) {
+    console.error("Could not accept call:", error);
+    alert("Could not accept the call.");
+  }
 }
+  async function endCall(notifyOther = true) {
+  if (callActive && notifyOther) {
+    await sendCallSignal("hangup");
+  }
+
   callActive = false;
   incomingCall = false;
   incomingCallSignal = null;
@@ -2815,30 +2841,6 @@ async function endCall(notifyOther = true) {
   activeCallType = null;
 
   console.log("Call ended and media devices released.");
-}
-pendingIceCandidates = [];
-    const answer = await peerConnection.createAnswer();
-
-    await peerConnection.setLocalDescription(answer);
-
-    const sent = await sendCallSignal("answer", {
-      sdp: peerConnection.localDescription
-    });
-
-    if (!sent) {
-      alert("Could not send the call answer.");
-      return;
-    }
-
-    incomingCall = false;
-    incomingCallSignal = null;
-
-    console.log("Call answer sent.");
-
-  } catch (error) {
-    console.error("Could not accept call:", error);
-    alert("Could not accept the call.");
-  }
 }
  const button = document.getElementById("recordVoiceButton");
 button.style.touchAction = "none";
