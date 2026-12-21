@@ -2617,6 +2617,19 @@ let callActive = false;
   iceServers: [
     {
       urls: "stun:stun.l.google.com:19302"
+    },
+    {
+      urls: [
+        "turn:global.relay.metered.ca:80",
+        "turn:global.relay.metered.ca:80?transport=tcp",
+        "turn:global.relay.metered.ca:443",
+        "turns:global.relay.metered.ca:443?transport=tcp",
+      ],
+      username: "a173b64cc7d22fbaab0b5bfc",
+      credential: "AQ+2deH6qTBBjB8y",
+    },
+    {
+      urls: "stun:stun.relay.metered.ca:80",
     }
   ]
 };
