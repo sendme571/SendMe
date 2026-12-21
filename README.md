@@ -2675,6 +2675,12 @@ let callActive = false;
       }
 
       remoteVideo.srcObject = event.streams[0];
+
+remoteVideo.onloadedmetadata = () => {
+  remoteVideo.play().catch(error => {
+    console.log("Remote video playback error:", error);
+  });
+};
     }
   };
 
