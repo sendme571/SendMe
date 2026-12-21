@@ -2721,11 +2721,11 @@ let callActive = false;
       signal_type: type,
       signal_data: signalData
     });
-
-  if (error) {
-    console.error("Call signal error:", error.message);
-    return false;
-  }
+if (error) {
+  alert("Supabase call error: " + error.message);
+  console.error("Call signal error:", error);
+  return false;
+}
 
   return true;
 }
