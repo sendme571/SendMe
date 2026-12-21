@@ -2707,11 +2707,15 @@ let callActive = false;
   });
 }
   async function sendCallSignal(type, signalData = null) {
-  if (!activeConversationId || !otherUserId) {
-    console.error("Call participants are not ready.");
-    return false;
-  }
-
+ if (!activeConversationId || !otherUserId) {
+  alert(
+    "Call participants missing.\nConversation: " +
+    activeConversationId +
+    "\nOther user: " +
+    otherUserId
+  );
+  return false;
+}
   const { error } = await supabaseClient
     .from("call_signals")
     .insert({
