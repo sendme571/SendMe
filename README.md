@@ -3312,9 +3312,16 @@ document.getElementById("sendSubmissionButton").addEventListener("click", async 
   document.getElementById("videoCallButton").addEventListener("click", () => {
   startCall("video");
 }); 
-  document.getElementById("endCallButton").addEventListener("click", () => {
-  endCall();
-});
+  const endCallButton = document.getElementById("endCallButton");
+
+if (endCallButton) {
+  endCallButton.addEventListener("click", () => {
+    console.log("End Call button clicked.");
+    endCall();
+  });
+} else {
+  console.error("End Call button not found.");
+}
   let callSignalChannel = null;
 
 function listenForIncomingCalls() {
