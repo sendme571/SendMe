@@ -173,6 +173,72 @@ nav button {
 nav button.active {color:var(--green)}
 nav span {display:block;font-size:18px;margin-bottom:4px}
 .empty {text-align:center;padding:25px 10px}
+#activeCallScreen {
+  background: #071426;
+  min-height: 100vh;
+  color: white;
+  padding: 20px;
+}
+
+.call-container {
+  position: relative;
+  text-align: center;
+  max-width: 700px;
+  margin: auto;
+}
+
+.remote-video-container {
+  width: 100%;
+  height: 65vh;
+  background: #111827;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+#remoteCallVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.local-video-container {
+  position: absolute;
+  top: 85px;
+  right: 15px;
+  width: 110px;
+  height: 150px;
+  background: #1f2937;
+  border: 2px solid #a3e635;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#localCallVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.call-controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.call-controls button {
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #263449;
+  color: white;
+  font-weight: bold;
+}
+
+#callScreenEndButton {
+  background: #dc2626;
+}  
 </style>
 </head>
 
@@ -821,6 +887,35 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   </div>
 </form>
 </div>
+  </div>
+</section>
+<section id="activeCallScreen" class="screen">
+  <div class="call-container">
+
+    <h2 id="callTitle">SendMe Call</h2>
+    <p id="callStatus">Connecting...</p>
+
+    <div class="remote-video-container">
+      <video id="remoteCallVideo"
+        autoplay
+        playsinline>
+      </video>
+    </div>
+
+    <div class="local-video-container">
+      <video id="localCallVideo"
+        autoplay
+        muted
+        playsinline>
+      </video>
+    </div>
+
+    <div class="call-controls">
+      <button id="muteCallButton">Mute</button>
+      <button id="cameraCallButton">Camera Off</button>
+     <button id="callScreenEndButton">End Call</button>
+    </div>
+
   </div>
 </section>
 </main>
@@ -2660,28 +2755,19 @@ let callActive = false;
 
     remoteAudio.srcObject = event.streams[0];
 
-    if (activeCallType === "video") {
-      let remoteVideo = document.getElementById("remoteCallVideo");
+ if (activeCallType === "video") {
+  const remoteVideo = document.getElementById("remoteCallVideo");
 
-      if (!remoteVideo) {
-        remoteVideo = document.createElement("video");
-        remoteVideo.id = "remoteCallVideo";
-        remoteVideo.autoplay = true;
-        remoteVideo.playsInline = true;
-        remoteVideo.style.width = "100%";
-        remoteVideo.style.maxWidth = "400px";
-        remoteVideo.style.borderRadius = "12px";
-        document.body.appendChild(remoteVideo);
-      }
+  if (remoteVideo) {
+    remoteVideo.srcObject = event.streams[0];
 
-      remoteVideo.srcObject = event.streams[0];
-
-remoteVideo.onloadedmetadata = () => {
-  remoteVideo.play().catch(error => {
-    console.log("Remote video playback error:", error);
-  });
-};
-    }
+    remoteVideo.onloadedmetadata = () => {
+      remoteVideo.play().catch(error => {
+        console.log("Remote video playback error:", error);
+      });
+    };
+  }
+}
   };
 
   return peerConnection;
@@ -2694,21 +2780,16 @@ remoteVideo.onloadedmetadata = () => {
     });
 
     if (callType === "video") {
-      let localVideo = document.getElementById("localCallVideo");
+      const localVideo = document.getElementById("localCallVideo");
 
-      if (!localVideo) {
-        localVideo = document.createElement("video");
-        localVideo.id = "localCallVideo";
-        localVideo.autoplay = true;
+      if (localVideo) {
+        localVideo.srcObject = localCallStream;
         localVideo.muted = true;
+        localVideo.autoplay = true;
         localVideo.playsInline = true;
-        localVideo.style.width = "100%";
-        localVideo.style.maxWidth = "400px";
-        localVideo.style.borderRadius = "12px";
-        document.body.appendChild(localVideo);
-      }
 
-      localVideo.srcObject = localCallStream;
+        await localVideo.play();
+      }
     }
 
     return localCallStream;
@@ -2757,6 +2838,8 @@ if (error) {
 callActive = true;
   const stream = await getCallMedia(callType);
   if (!stream) return;
+   
+  showScreen("activeCallScreen");
 
   createPeerConnection();
   addLocalTracks();
@@ -2792,6 +2875,8 @@ callActive = true;
 callActive = true;
     const stream = await getCallMedia(activeCallType);
     if (!stream) return;
+    
+    showScreen("activeCallScreen");
 
     createPeerConnection();
     addLocalTracks();
@@ -2853,12 +2938,24 @@ pendingIceCandidates = [];
   const remoteVideo = document.getElementById("remoteCallVideo");
   const localVideo = document.getElementById("localCallVideo");
 
-  if (remoteAudio) remoteAudio.remove();
-  if (remoteVideo) remoteVideo.remove();
-  if (localVideo) localVideo.remove();
+  if (remoteAudio) {
+  remoteAudio.pause();
+  remoteAudio.srcObject = null;
+  remoteAudio.remove();
+}
+
+if (remoteVideo) {
+  remoteVideo.pause();
+  remoteVideo.srcObject = null;
+}
+
+if (localVideo) {
+  localVideo.pause();
+  localVideo.srcObject = null;
+}
 
   activeCallType = null;
-
+showScreen("chatScreen");
   console.log("Call ended and media devices released.");
 }
  const button = document.getElementById("recordVoiceButton");
@@ -3342,6 +3439,14 @@ if (endCallButton) {
   });
 } else {
   console.error("End Call button not found.");
+}
+  const callScreenEndButton =
+  document.getElementById("callScreenEndButton");
+
+if (callScreenEndButton) {
+  callScreenEndButton.addEventListener("click", () => {
+    endCall();
+  });
 }
   let callSignalChannel = null;
 
