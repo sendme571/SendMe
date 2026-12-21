@@ -1967,7 +1967,7 @@ let activeConversationId = null;
 
 async function openConversation(conversationId) {
   activeConversationId = conversationId;
-let otherUserId = null;
+otherUserId = null;
   const { data: members, error: membersError } = await supabaseClient
   .from("conversation_members")
   .select("user_id")
