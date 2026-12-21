@@ -3406,9 +3406,13 @@ pendingIceCandidates = [];
   }
 }
         if (signal.signal_type === "hangup") {
+   console.log("Hangup sender:", signal.sender_id);
+console.log("Current user:", currentUserId);       
   console.log("Other person ended the call.");
   await endCall(false);
+ if (document.visibilityState === "visible") {
   alert("The other person ended the call.");
+}
 }
       }
     )
