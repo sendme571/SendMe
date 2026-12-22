@@ -1,5 +1,3 @@
-# WapGram
-WapGram - Chat and Task Marketplace App
 <!DOCTYPE html>
 <html lang="en">
 <head>
