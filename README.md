@@ -436,7 +436,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   
 <section id="authScreen" class="screen active">
   <div class="card">
-    <h2 id="authHeading">Welcome to SendMe</h2>
+   <h2 id="authHeading">Welcome to WapGram</h2>
     <p id="authDescription">Sign in to continue.</p>
 
     <form id="authForm">
@@ -465,7 +465,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 </section>
 <!-- HOME -->
 <section id="homeScreen" class="screen">
-  <h2>Welcome to SendMe</h2>
+  <h2>Welcome to WapGram</h2>
   <p>Your tasks, conversations and payments in one place.</p>
 <button
   class="secondary full"
@@ -727,7 +727,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
   <button class="back" onclick="showScreen('homeScreen')">← Back Home</button>
   <h2 id="placeholderHeading">Coming soon</h2>
   <div class="card">
-    <p>This feature is being prepared for SendMe.</p>
+   <p>This feature is being prepared for WapGram.</p>
   </div>
 </section>
 <section id="chatScreen" class="screen">
