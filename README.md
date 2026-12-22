@@ -891,7 +891,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <section id="activeCallScreen" class="screen">
   <div class="call-container">
 
-    <h2 id="callTitle">SendMe Call</h2>
+    <h2 id="callTitle">WapGram Call</h2>
     <p id="callStatus">Connecting...</p>
 
     <div class="remote-video-container">
@@ -1126,7 +1126,7 @@ function toggleAuthMode() {
   isSignUpMode = !isSignUpMode;
 
   document.getElementById("authHeading").textContent =
-    isSignUpMode ? "Create your SendMe account" : "Welcome to SendMe";
+    isSignUpMode ? "Create your WapGram account" : "Welcome to WapGram";
 
   document.getElementById("authDescription").textContent =
     isSignUpMode ? "Register to get started." : "Sign in to continue.";
@@ -1198,7 +1198,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
       message.textContent = "Account created. Check your email to confirm your account before logging in.";
       message.style.display = "block";
    } else {
-  message.textContent = "Welcome to SendMe!";
+ message.textContent = "Welcome to WapGram!";
   message.style.display = "block";
 
   const { data: { user }, error: userError } =
