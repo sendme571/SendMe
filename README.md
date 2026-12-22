@@ -350,7 +350,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     ← Back
   </button>
 
-  <h2>SendMe Admin Dashboard</h2>
+ <h2>WapGram Admin Dashboard</h2>
   <p>Manage and review customer disputes.</p>
 
   <div id="adminMessage" class="notice">
@@ -409,7 +409,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 </div>
   <div class="card">
     <div id="profileMessage" class="notice">
-      Your SendMe profile
+      Your WapGram profile
     </div>
 
     <form id="profileForm">
