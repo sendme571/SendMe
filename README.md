@@ -742,7 +742,7 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
     <input
   type="text"
   id="chatSearch"
-  placeholder="Search SendMe users..."
+  placeholder="Search WapGram users..."
 >
 
 <div id="chatSearchResults"></div>
@@ -1936,7 +1936,7 @@ async function loadChats() {
     if (!otherMember) continue;
 
     const otherProfile = otherMember.user_profiles;
-    const otherName = otherProfile?.full_name || "SendMe User";
+    const otherName = otherProfile?.full_name || "WapGram User";
     const avatarUrl = otherProfile?.avatar_url;
 
     const { data: latestMessages, error: messageError } =
@@ -2030,7 +2030,7 @@ async function loadChats() {
 
     const button = document.createElement("button");
     button.className = "secondary full";
-    button.textContent = person.full_name || "SendMe User";
+    button.textContent = person.full_name || "WapGram User";
 
     button.onclick = () => startChatWithUser(person.id);
 
