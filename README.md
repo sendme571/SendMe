@@ -3448,6 +3448,48 @@ if (callScreenEndButton) {
     endCall();
   });
 }
+  const muteCallButton =
+  document.getElementById("muteCallButton");
+
+let microphoneMuted = false;
+
+if (muteCallButton) {
+  muteCallButton.addEventListener("click", () => {
+    if (!localCallStream) return;
+
+    microphoneMuted = !microphoneMuted;
+
+    localCallStream.getAudioTracks().forEach(track => {
+      track.enabled = !microphoneMuted;
+    });
+
+    muteCallButton.textContent =
+      microphoneMuted ? "Unmute" : "Mute";
+  });
+}
+  const cameraCallButton =
+  document.getElementById("cameraCallButton");
+
+let cameraDisabled = false;
+
+if (cameraCallButton) {
+  cameraCallButton.addEventListener("click", () => {
+    if (!localCallStream) return;
+
+    const videoTracks = localCallStream.getVideoTracks();
+
+    if (!videoTracks.length) return;
+
+    cameraDisabled = !cameraDisabled;
+
+    videoTracks.forEach(track => {
+      track.enabled = !cameraDisabled;
+    });
+
+    cameraCallButton.textContent =
+      cameraDisabled ? "Camera On" : "Camera Off";
+  });
+}
   let callSignalChannel = null;
 
 function listenForIncomingCalls() {
