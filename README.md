@@ -1,12 +1,11 @@
 # SendMe
-SendMe - Chat and Task Marketplace App
+WapGram - Chat and Task Marketplace App
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SendMe</title>
-
+<title>WapGram</title>
 <style>
 .message-row {
   display: flex;
@@ -245,8 +244,8 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 <body>
 
 <header>
-  <div class="logo">Send<span>Me</span></div>
-  <div class="header-label">You Send It. We Get It Done.</div>
+  <div class="logo">Wap<span>Gram</span></div>
+  <div class="header-label">Connect. Chat. Get Things Done.</div>
 </header>
 <section id="depositScreen" class="screen">
   <div class="card">
