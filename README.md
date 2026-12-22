@@ -886,6 +886,25 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 </div>
   </div>
 </section>
+<section id="incomingCallScreen" class="screen">
+  <div class="call-container">
+    <h2>Incoming Call</h2>
+
+    <h3 id="incomingCallerName">Someone is calling...</h3>
+
+    <p id="incomingCallType">Voice call</p>
+
+    <div class="call-controls">
+      <button id="acceptIncomingCallButton">
+        Accept
+      </button>
+
+      <button id="declineIncomingCallButton">
+        Decline
+      </button>
+    </div>
+  </div>
+</section>
 <section id="activeCallScreen" class="screen">
   <div class="call-container">
 
@@ -2911,6 +2930,18 @@ pendingIceCandidates = [];
     alert("Could not accept the call.");
   }
 }
+  document.getElementById("acceptIncomingCallButton")
+  .addEventListener("click", async () => {
+    await acceptIncomingCall();
+  });
+
+document.getElementById("declineIncomingCallButton")
+  .addEventListener("click", async () => {
+    await sendCallSignal("hangup");
+    incomingCall = false;
+    incomingCallSignal = null;
+    showScreen("chatScreen");
+  });
   async function endCall(notifyOther = true) {
   if (callActive && notifyOther) {
     await sendCallSignal("hangup");
@@ -3512,7 +3543,8 @@ function listenForIncomingCalls() {
        if (signal.signal_type === "offer") {
   incomingCallSignal = signal;
   incomingCall = true;
-
+document.getElementById("callStatus").textContent =
+  "Incoming call...";
   activeConversationId = signal.conversation_id;
   otherUserId = signal.sender_id;
 
@@ -3520,17 +3552,13 @@ function listenForIncomingCalls() {
     ? "video"
     : "voice";
 
-  const accept = confirm(
-    "Incoming " + callType + " call. Accept?"
-  );
+  document.getElementById("incomingCallerName").textContent =
+  "Someone is calling you";
 
-  if (accept) {
-    await acceptIncomingCall();
-  } else {
-    await sendCallSignal("hangup");
-    incomingCall = false;
-    incomingCallSignal = null;
-  }
+document.getElementById("incomingCallType").textContent =
+  callType === "video" ? "Incoming video call" : "Incoming voice call";
+
+showScreen("incomingCallScreen");
 }
 
         if (signal.signal_type === "answer" && peerConnection) {
