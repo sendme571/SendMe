@@ -1385,7 +1385,7 @@ async function loadTransactionHistory() {
 
   message.textContent =
     "You selected " + asset +
-    ". Your secure deposit address is not available yet. Please wait until SendMe connects an authorised wallet provider.";
+    ". Your secure deposit address is not available yet. Please wait until WapGram connects an authorised wallet provider.";
 
   message.style.display = "block";
 } 
