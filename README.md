@@ -3630,7 +3630,9 @@ function listenForIncomingCalls() {
       },
       async payload => {
         const signal = payload.new;
-
+console.log("Incoming call signal:", signal);
+console.log("SIGNAL TYPE:", signal.signal_type);
+console.log("SIGNAL DATA:", signal.signal_data);
         console.log("Incoming call signal:", signal);
 
        if (signal.signal_type === "offer") {
