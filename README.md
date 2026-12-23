@@ -3633,7 +3633,6 @@ function listenForIncomingCalls() {
       },
       async payload => {
         const signal = payload.new;
-        alert("CALL SIGNAL RECEIVED");
 console.log("Incoming call signal:", signal);
 console.log("SIGNAL TYPE:", signal.signal_type);
 console.log("SIGNAL DATA:", signal.signal_data);
