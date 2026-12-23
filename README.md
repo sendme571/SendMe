@@ -3635,14 +3635,10 @@ console.log("SIGNAL TYPE:", signal.signal_type);
 console.log("SIGNAL DATA:", signal.signal_data);
         console.log("Incoming call signal:", signal);
 
-       if (signal.signal_type === "offer") {
+      if (signal.signal_type === "offer") {
   incomingCallSignal = signal;
   incomingCall = true;
-const callStatusElement = document.getElementById("callStatus");
 
-if (callStatusElement) {
-  callStatusElement.textContent = "Incoming call...";
-}
   activeConversationId = signal.conversation_id;
   otherUserId = signal.sender_id;
 
@@ -3650,22 +3646,44 @@ if (callStatusElement) {
     ? "video"
     : "voice";
 
- const caller = await supabaseClient
-  .from("profiles")
-  .select("full_name")
-  .eq("id", signal.sender_id)
-  .single();
+  // Show the incoming call screen immediately
+  document.getElementById("incomingCallerName").textContent =
+    "Someone is calling...";
 
-document.getElementById("incomingCallerName").textContent =
-  caller.data?.full_name || "Someone is calling";
+  document.getElementById("incomingCallerInitial").textContent = "W";
 
-document.getElementById("incomingCallerInitial").textContent =
-  (caller.data?.full_name || "W").charAt(0).toUpperCase();
-document.getElementById("incomingCallType").textContent =
-  callType === "video" ? "Incoming video call" : "Incoming voice call";
+  document.getElementById("incomingCallType").textContent =
+    callType === "video"
+      ? "Incoming video call"
+      : "Incoming voice call";
 
-showScreen("incomingCallScreen");
+  const callStatusElement = document.getElementById("callStatus");
+
+  if (callStatusElement) {
+    callStatusElement.textContent = "Incoming call...";
+  }
+
+  showScreen("incomingCallScreen");
+
   console.log("Incoming call screen opened");
+
+  // Load caller information afterwards
+  const { data: caller, error } = await supabaseClient
+    .from("profiles")
+    .select("full_name")
+    .eq("id", signal.sender_id)
+    .single();
+
+  if (error) {
+    console.error("Could not load caller profile:", error);
+  }
+
+  const callerName = caller?.full_name || "Someone is calling";
+
+  document.getElementById("incomingCallerName").textContent = callerName;
+
+  document.getElementById("incomingCallerInitial").textContent =
+    callerName.charAt(0).toUpperCase();
 }
 
         if (signal.signal_type === "answer" && peerConnection) {
