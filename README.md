@@ -3559,6 +3559,7 @@ document.getElementById("incomingCallType").textContent =
   callType === "video" ? "Incoming video call" : "Incoming voice call";
 
 showScreen("incomingCallScreen");
+         console.log("Incoming call screen opened");
 }
 
         if (signal.signal_type === "answer" && peerConnection) {
