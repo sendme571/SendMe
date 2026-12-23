@@ -3644,9 +3644,17 @@ document.getElementById("callStatus").textContent =
     ? "video"
     : "voice";
 
-  document.getElementById("incomingCallerName").textContent =
-  "Someone is calling you";
+ const caller = await supabaseClient
+  .from("profiles")
+  .select("full_name")
+  .eq("id", signal.sender_id)
+  .single();
 
+document.getElementById("incomingCallerName").textContent =
+  caller.data?.full_name || "Someone is calling";
+
+document.getElementById("incomingCallerInitial").textContent =
+  (caller.data?.full_name || "W").charAt(0).toUpperCase();
 document.getElementById("incomingCallType").textContent =
   callType === "video" ? "Incoming video call" : "Incoming voice call";
 
