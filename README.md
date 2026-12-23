@@ -1082,6 +1082,9 @@ function showScreen(id, button) {
 
   const target = document.getElementById(id);
   if (target) target.classList.add("active");
+  console.log("SCREEN REQUESTED:", id);
+console.log("SCREEN FOUND:", !!target);
+console.log("SCREEN CLASSES:", target?.className);
   if (id === "walletScreen") {
   loadWalletAccounts();
   loadTransactionHistory();
