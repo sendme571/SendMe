@@ -235,7 +235,93 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 
 #callScreenEndButton {
   background: #dc2626;
-}  
+} 
+.incoming-call-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  z-index: 99999;
+  background: linear-gradient(160deg, #071b36, #020914);
+  color: white;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.incoming-call-screen.active {
+  display: flex;
+}
+
+.incoming-call-content {
+  width: 100%;
+  padding: 30px 20px;
+}
+
+.incoming-call-label {
+  color: #a8b8ca;
+  font-size: 14px;
+  margin-bottom: 55px;
+}
+
+.caller-avatar {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  background: #263e5c;
+  border: 3px solid #91a8c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: white;
+}
+
+.incoming-call-content h2 {
+  color: white;
+  font-size: 27px;
+  margin: 15px 0;
+}
+
+.incoming-call-content p {
+  color: #a8b8ca;
+}
+
+.incoming-call-controls {
+  display: flex;
+  justify-content: center;
+  gap: 65px;
+  margin-top: 100px;
+}
+
+.incoming-call-controls button {
+  width: 75px;
+  height: 75px;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.incoming-call-controls button span {
+  font-size: 11px;
+}
+
+.decline-call {
+  background: #e53945;
+}
+
+.accept-call {
+  background: #20b85a;
+}
 </style>
 </head>
 
