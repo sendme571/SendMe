@@ -2929,6 +2929,12 @@ let callActive = false;
   return false;
 }
   const { error } = await supabaseClient
+    console.log("CALL SIGNAL DETAILS:", {
+  conversation_id: activeConversationId,
+  sender_id: currentUserId,
+  recipient_id: otherUserId,
+  signal_type: type
+});
     .from("call_signals")
     .insert({
       conversation_id: activeConversationId,
