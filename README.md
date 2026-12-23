@@ -1051,7 +1051,6 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
         <span>Accept</span>
       </button>
     </div>
-
   </div>
 </section>
 </main>
