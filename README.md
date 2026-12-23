@@ -886,24 +886,30 @@ nav span {display:block;font-size:18px;margin-bottom:4px}
 </div>
   </div>
 </section>
-<section id="incomingCallScreen" class="screen">
-  <div class="call-container">
-    <h2>Incoming Call</h2>
+<section id="incomingCallScreen" class="screen incoming-call-screen">
+  <div class="incoming-call-content">
 
-    <h3 id="incomingCallerName">Someone is calling...</h3>
+    <div class="incoming-call-label">WapGram Incoming Call</div>
 
-    <p id="incomingCallType">Voice call</p>
+    <div class="caller-avatar">
+      <span id="incomingCallerInitial">W</span>
+    </div>
 
-    <div class="call-controls">
-      <button id="acceptIncomingCallButton">
-        Accept
+    <h2 id="incomingCallerName">Someone is calling...</h2>
+
+    <p id="incomingCallType">Incoming voice call</p>
+
+    <div class="incoming-call-controls">
+      <button id="declineIncomingCallButton" class="decline-call">
+        ✕
+        <span>Decline</span>
       </button>
 
-      <button id="declineIncomingCallButton">
-        Decline
+      <button id="acceptIncomingCallButton" class="accept-call">
+        ✓
+        <span>Accept</span>
       </button>
     </div>
-  </div>
 </section>
 <section id="activeCallScreen" class="screen">
   <div class="call-container">
