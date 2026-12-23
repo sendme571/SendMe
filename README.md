@@ -3638,8 +3638,11 @@ console.log("SIGNAL DATA:", signal.signal_data);
        if (signal.signal_type === "offer") {
   incomingCallSignal = signal;
   incomingCall = true;
-document.getElementById("callStatus").textContent =
-  "Incoming call...";
+const callStatusElement = document.getElementById("callStatus");
+
+if (callStatusElement) {
+  callStatusElement.textContent = "Incoming call...";
+}
   activeConversationId = signal.conversation_id;
   otherUserId = signal.sender_id;
 
