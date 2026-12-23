@@ -3650,23 +3650,32 @@ console.log("SIGNAL DATA:", signal.signal_data);
     : "voice";
 
   // Show the incoming call screen immediately
-  document.getElementById("incomingCallerName").textContent =
-    "Someone is calling...";
+  const callerNameElement =
+  document.getElementById("incomingCallerName");
 
-  document.getElementById("incomingCallerInitial").textContent = "W";
+const callerInitialElement =
+  document.getElementById("incomingCallerInitial");
 
-  document.getElementById("incomingCallType").textContent =
-    callType === "video"
-      ? "Incoming video call"
-      : "Incoming voice call";
+const callTypeElement =
+  document.getElementById("incomingCallType");
 
-  const callStatusElement = document.getElementById("callStatus");
+console.log("Incoming screen elements:", {
+  callerNameElement,
+  callerInitialElement,
+  callTypeElement
+});
 
-  if (callStatusElement) {
-    callStatusElement.textContent = "Incoming call...";
-  }
+if (!callerNameElement || !callerInitialElement || !callTypeElement) {
+  console.error("Incoming call screen HTML elements are missing.");
+  return;
+}
 
-  showScreen("incomingCallScreen");
+callerNameElement.textContent = "Someone is calling...";
+callerInitialElement.textContent = "W";
+callTypeElement.textContent =
+  callType === "video"
+    ? "Incoming video call"
+    : "Incoming voice call";  showScreen("incomingCallScreen");
 
   console.log("Incoming call screen opened");
 
