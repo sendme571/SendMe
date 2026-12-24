@@ -2233,6 +2233,12 @@ console.log("Conversation ID:", conversationId);
 console.log("Message loading error:", error);
 
 async function displayMessages(messages) {
+  const previousScrollTop = list.scrollTop;
+  const previousScrollHeight = list.scrollHeight;
+
+  const wasAtBottom =
+    list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+
   list.innerHTML = "";
 
   if (!messages || messages.length === 0) {
@@ -2577,6 +2583,15 @@ if (message.reply_to_message_id) {
     row.appendChild(bubble);
     list.appendChild(row);
   }
+ requestAnimationFrame(() => {
+    if (wasAtBottom) {
+      list.scrollTop = list.scrollHeight;
+    } else {
+      list.scrollTop =
+        previousScrollTop +
+        (list.scrollHeight - previousScrollHeight);
+    }
+  }); 
 }
 // Reload messages after deletion
 async function reloadConversationMessages() {
