@@ -3271,20 +3271,20 @@ button.addEventListener("pointermove", event => {
   const moveX = event.clientX - voiceStartX;
   const moveY = event.clientY - voiceStartY;
 
-  if (moveY < -40) {
-    voiceCancelled = true;
-    voicePointerActive = false;
-    voiceRecorder.stop();
-    resetVoiceButton();
-    return;
-  }
-
   if (moveY < -80) {
-    voiceLocked = true;
-    button.title = "Recording locked. Tap to send";
-    button.style.background = "#a3e635";
-    button.style.color = "#101827";
-  }
+  voiceLocked = true;
+  button.title = "Recording locked. Tap to send";
+  button.style.background = "#a3e635";
+  button.style.color = "#101827";
+  return;
+}
+
+if (moveX < -80) {
+  voiceCancelled = true;
+  voicePointerActive = false;
+  voiceRecorder.stop();
+  resetVoiceButton();
+}
 });
 
 button.addEventListener("pointerup", () => {
