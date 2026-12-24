@@ -2920,23 +2920,25 @@ let callActive = false;
     peerConnection.addTrack(track, localCallStream);
   });
 }
-  async function sendCallSignal(type, signalData = null) {
- if (!activeConversationId || !otherUserId) {
-  alert(
-    "Call participants missing.\nConversation: " +
-    activeConversationId +
-    "\nOther user: " +
-    otherUserId
-  );
-  return false;
-}
+ async function sendCallSignal(type, signalData = null) {
+  if (!activeConversationId || !otherUserId) {
+    alert(
+      "Call participants missing.\nConversation: " +
+      activeConversationId +
+      "\nOther user: " +
+      otherUserId
+    );
+    return false;
+  }
+
+  console.log("CALL SIGNAL DETAILS:", {
+    conversation_id: activeConversationId,
+    sender_id: currentUserId,
+    recipient_id: otherUserId,
+    signal_type: type
+  });
+
   const { error } = await supabaseClient
-    console.log("CALL SIGNAL DETAILS:", {
-  conversation_id: activeConversationId,
-  sender_id: currentUserId,
-  recipient_id: otherUserId,
-  signal_type: type
-});
     .from("call_signals")
     .insert({
       conversation_id: activeConversationId,
@@ -2945,11 +2947,12 @@ let callActive = false;
       signal_type: type,
       signal_data: signalData
     });
-if (error) {
-  alert("Supabase call error: " + error.message);
-  console.error("Call signal error:", error);
-  return false;
-}
+
+  if (error) {
+    alert("Supabase call error: " + error.message);
+    console.error("Call signal error:", error);
+    return false;
+  }
 
   return true;
 }
