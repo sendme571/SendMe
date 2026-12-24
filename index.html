@@ -2806,7 +2806,10 @@ if (!allowed) {
   fileInput.value = "";
     cancelReply();
 
-  await openConversation(activeConversationId);
+  const chatMessages = document.getElementById("chatMessages");
+if (chatMessages) {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
 }
 let voiceRecorder = null;
 let voiceChunks = [];
