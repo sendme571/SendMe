@@ -3312,9 +3312,12 @@ button.addEventListener("pointercancel", () => {
     return;
   }
 
-  if (isRecordingVoice && !voiceLocked) {
-    voiceCancelled = true;
-    voiceRecorder.stop();
+  if (isRecordingVoice) {
+    // Keep recording active instead of cancelling it.
+    voiceLocked = true;
+    button.title = "Recording locked. Tap to send";
+    button.style.background = "#a3e635";
+    button.style.color = "#101827";
   }
 });
   
